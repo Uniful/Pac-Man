@@ -7,7 +7,11 @@ authors = [
     { email = "148067390+Uniful@users.noreply.github.com" }
 ]
 requires-python = ">=3.12"
-dependencies = []
+dependencies = [
+    "flake8>=7.5.0",
+    "mazegenerator",
+    "mypy>=2.4.1",
+]
 
 [project.scripts]
 4-1-pacman = "4_1_pacman:main"
@@ -15,3 +19,6 @@ dependencies = []
 [build-system]
 requires = ["uv_build>=0.12.18,<0.13.0"]
 build-backend = "uv_build"
+
+[tool.uv.sources]
+mazegenerator = { path = "vendor/mazegenerator-2.1.0-py3-none-any.whl" }

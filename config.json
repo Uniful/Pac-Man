@@ -1,0 +1,32 @@
+# config.py
+
+# Lines starting with # are comments and must be ignored. You may also
+# support additional comment styles (e.g., C or C++).
+
+# • highscore_filename
+# • level array of multiple levels
+# • width , height for each level
+# • lives : 3
+# • pacgum : 42
+# • points_per_pacgum : 10
+# • points_per_super_pacgum : 50
+# • points_per_ghost : 200
+# • seed : 42
+# • level_max_time : 90
+
+# example:
+{
+    # Game settings
+    "lives": 3,
+    "seed": 42,
+
+    # Scoring
+    "points_per_pacgum": 10,
+    "points_per_super_pacgum": 50,
+
+    # Levels
+    "levels": [
+        {"width": 20, "height": 20},
+        {"width": 25, "height": 25}
+    ]
+}
