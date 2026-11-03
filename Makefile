@@ -6,7 +6,6 @@ run:
 	@echo "Running the main script..."
 	uv run python pac-man.py config.json
 
-# ask if a file needed here for debug
 debug:
 	@echo "Running in debug mode..."
 	uv run python -m pdb pac-man.py config.json

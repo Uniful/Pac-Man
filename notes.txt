@@ -22,6 +22,58 @@ main
  connection between local mickael branch and origin/mickael is established with:
  % git branch -u origin/mickael mickael
 
+When either of you finishes a feature:
+1. Push changes to your personal branch.
+2. Open GitHub → Pull requests → New pull request.
+3. Select main as the base branch and jana or partner as the compare branch.
+4. Review the changes together.
+5. Merge into main.
+After merging, both of you should update your working branches with the latest changes from main.
+
+For example, on your Mac mini:
+git switch main
+git pull origin main
+
+git switch jana
+git merge main           # merges main into jana
+git push                 # push updated jana
+
+Your partner does the equivalent on their branch.
+
+Compares the current committed contents of both branches:
+git diff main jana
+Green (+) — lines added or modified in jana.
+Red (-) — lines removed or replaced compared with main.
+
+Shows changes introduced on jana since its common ancestor 
+with main. This is particularly useful when preparing 
+a pull request:
+git diff main...jana
+
+git diff --name-status main jana
+git diff --stat main jana
+
+To see commits in jana that aren't in main:
+git log main..jana --oneline
+
+To see commits in main that aren't in jana:
+git log jana..main --oneline
+
+This compares the latest branch versions available on GitHub,
+without modifying your working files:
+git fetch origin
+git diff --stat origin/main origin/jana
+
+
+Compare on GitHub
+You can also compare branches visually:
+1. Open your Pac-Man repository on GitHub.
+2. Select Pull requests → New pull request.
+3. Set base: main and compare: jana.
+4. GitHub displays the commits and changed files.
+You don't need to create the pull request to see the differences.
+
+
 ---------------------------------------------------------------------------
 
 Your program must be launched from the command line as follows:
@@ -107,6 +159,8 @@ pac-man.py
                     ui.py
 
            game.py ◄──► highscore.py
+
+---------------------------------------------------------------------------
 
 
 Refresh from Amazeing:
