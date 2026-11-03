@@ -162,7 +162,6 @@ pac-man.py
 
 ---------------------------------------------------------------------------
 
-
 Refresh from Amazeing:
 MazeGenerator returns list[list[int]]
 Each integer describes the walls surrounding a cell.
