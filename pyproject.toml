@@ -6,15 +6,12 @@ readme = "README.md"
 authors = [
     { email = "148067390+Uniful@users.noreply.github.com" }
 ]
-requires-python = ">=3.12"
+requires-python = ">=3.10"
 dependencies = [
-    "flake8>=7.5.0",
+    "flake8>=7.1.0,<7.5.0",
     "mazegenerator",
-    "mypy>=2.4.1",
+    "mypy>=1.10.0,<2.0",
 ]
-
-[project.scripts]
-4-1-pacman = "4_1_pacman:main"
 
 [tool.uv]
 package = false
