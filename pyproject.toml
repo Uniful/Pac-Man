@@ -16,9 +16,8 @@ dependencies = [
 [project.scripts]
 4-1-pacman = "4_1_pacman:main"
 
-[build-system]
-requires = ["uv_build>=0.12.18,<0.13.0"]
-build-backend = "uv_build"
+[tool.uv]
+package = false
 
 [tool.uv.sources]
 mazegenerator = { path = "vendor/mazegenerator-2.1.0-py3-none-any.whl" }
