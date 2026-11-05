@@ -1,6 +1,6 @@
 install:
 	@echo "Installing dependencies..."
-	uv sync
+	uv sync --locked
 
 run:
 	@echo "Running the main script..."
@@ -32,7 +32,7 @@ fclean: clean
 
 lint:
 	echo "Running flake8..."
-	uv run flake8 .
+	uv run flake8 . --exclude=.venv
 	echo "Running mypy..."
 	uv run mypy . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
