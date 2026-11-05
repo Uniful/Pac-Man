@@ -82,7 +82,7 @@ git push -u origin feature/1-loader
 When finished working on the feature:
 Compare & pull request
 In its description, write: Closes #1 - Closes #1 is special GitHub keyword
-Issue #4 remains open
+Issue #1 remains open
 partner reviews your code
 request Uniful as a reviewer on GitHub.
 She can examine the changes, leave comments, request modifications or approve.
