@@ -1,6 +1,6 @@
 # pac-man.py
 
-def main():
+def main() -> None:
     print("in pac-man.py")
 
 
