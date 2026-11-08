@@ -42,7 +42,7 @@ lint-strict:
 	@echo "Running mypy --strict..." 
 	uv run mypy src --strict
 
-# test:
-# 	uv run pytest
+test:
+	uv run pytest
 
 .PHONY: install run debug clean fclean lint lint-strict

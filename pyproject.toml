@@ -21,3 +21,8 @@ mazegenerator = { path = "vendor/mazegenerator-2.1.0-py3-none-any.whl" }
 
 [tool.mypy]
 exclude = '(^|/)\.venv/'
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
