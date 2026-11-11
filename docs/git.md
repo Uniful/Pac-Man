@@ -1,4 +1,11 @@
- % git remote     
+make run
+OR
+uv run python pac-man.py config.json
+OR
+source .venv/bin/activate
+python pac-man.py config.json
+
+% git remote     
 origin
 
  % git remote -v  # -v for verbose, gives more info than just git remote

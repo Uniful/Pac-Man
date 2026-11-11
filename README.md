@@ -37,6 +37,12 @@ Alternatively:
 uv run python pac-man.py config.json
 ```
 
+Alternatively:
+```bash
+source .venv/bin/activate
+python pac-man.py config.json
+```
+
 ### Development
 
 Run the code quality checks:

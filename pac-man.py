@@ -1,6 +1,7 @@
 import sys
 
 from src.config import ConfigLoader
+from src.game import Game
 
 
 def main() -> None:
@@ -17,6 +18,9 @@ def main() -> None:
     if config is None:
         sys.exit(1)
     print(config)
+
+    game = Game(config)
+    game.run()
 
 
 if __name__ == "__main__":

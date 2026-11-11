@@ -84,6 +84,34 @@ pac-man.py
            game.py ◄──► highscore.py
 
 
+Maze: Generates the maze and checks walls and possible movements.
+Player: Stores Pac-Man's position and direction, handles movement and remembers requested turns.
+Game: Initializes the maze and player, processes keyboard events, controls movement timing and runs the game loop.
+Renderer: Draws the maze and Pac-Man using Pygame.
+
+Game
+ |
+ |-- Creates Maze
+ |
+ |-- Creates Player(start_x, start_y)
+ |
+ |-- Creates Pellets                # todo
+ |
+ |-- Creates Ghosts                 # todo
+ |
+ |-- Creates Renderer(maze)
+ |
+ |-- Calls renderer.draw(player)
+ |                    |
+ |                    |-- screen.fill("black")
+ |                    |
+ |                    |-- draw_maze()
+ |                    |
+ |                    |-- draw_player(player.x, player.y)
+ |                    |
+ |                    |-- draw_pellets()    # todo
+ |                    |
+ |                    |-- draw_ghosts()     # todo
 
 
 python 3.10+
