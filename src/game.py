@@ -29,9 +29,9 @@ class Game:
         self.player = Player(start_x, start_y)
         self.lives = self.config.lives
 
-        # Ghosts into corners
+        # Ghosts into corners                                           # mickael
 
-        # Pellets into all empty cells (excluding enclosed cells)
+        # Pellets into all empty cells (excluding enclosed cells)       # jana
 
         # Initialize pygame and the renderer
         pygame.init()
