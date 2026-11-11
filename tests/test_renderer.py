@@ -1,6 +1,6 @@
 # test_renderer.py
 
-import pytest
+# import pytest
 import pygame
 from src.renderer import Renderer
 from src.maze import Maze
@@ -20,7 +20,7 @@ def main():
             if event.type == pygame.QUIT:
                 running = False
 
-        renderer.screen.fill("black")                                                   
+        renderer.screen.fill("black")
         renderer.draw_maze()
 
         pygame.display.flip()

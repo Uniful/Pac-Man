@@ -1,26 +1,12 @@
-# mazy.py
+# maze.py
 
 # 1. Generate a maze using the provided package.
 # 2. Store the resulting grid.
 # 3. Provide maze dimensions.
 # 4. Answer questions about walls and possible movement.
 
-# MazeGenerator(
-#     size=(15, 15),
-#     perfect=False,
-#     entry_cell=(0,0),
-#     exit_cell=(-1, -1),
-#     seed=0,
-# )
-
 from mazegenerator import MazeGenerator
 from src.direction import Direction
-
-# generator = MazeGenerator(
-#     size=(10, 10),
-#     perfect=False,
-#     seed=42,
-# )
 
 
 class Maze:
@@ -89,20 +75,3 @@ class Maze:
             return True
         return False
 
-# Later to add Pac-Man-specific features
-# such as starting positions,
-# pacgums and ghost navigation.
-
-# From Mickael the interface configuration field names:
-# config = load_config("config.json")
-# maze = Maze(
-#     width=config.maze_width,
-#     height=config.maze_height,
-#     seed=config.seed,
-# )
-# or
-# maze = Maze(
-#     width=config.levels[0].width,
-#     height=config.levels[0].height,
-#     seed=config.seed,
-# )
