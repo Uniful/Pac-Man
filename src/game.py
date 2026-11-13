@@ -11,35 +11,90 @@ from src.player import Player
 
 class Game:
     def __init__(self, config: Config) -> None:
-        self.config = config
+        self.config: Config = config
         # Start with the first level
-        self.level_index = 0
+        self.level_index: int = 0
         level = self.config.level[self.level_index]
 
         # Maze
-        self.maze = Maze(
+        self.maze: Maze = Maze(
             width=level.width,
             height=level.height,
             seed=self.config.seed,
         )
 
         # Player, starts at the middle bottom of the maze
-        start_x = self.maze.width // 2
-        start_y = self.maze.height - 2
-        self.player = Player(start_x, start_y)
-        self.lives = self.config.lives
+        self.start_x: int = self.maze.width // 2
+        self.start_y: int = self.maze.height - 2
+        self.player: Player = Player(self.start_x, self.start_y)
+        self.lives: int = self.config.lives
 
         # Ghosts into corners                                           # mickael
 
         # Pellets into all empty cells (excluding enclosed cells)       # jana
+        self.pellets: set[tuple[int, int]] = self.create_pellets()
+        self.pellets.discard((self.start_x, self.start_y))
+        self.score: int = 0
 
         # Initialize pygame and the renderer
         pygame.init()
+        self.renderer: Renderer = Renderer(self.maze)
+        self.move_interval: int = 150
+        self.move_timer: int = 0
+        self.running: bool = True
+        self.clock: pygame.time.Clock = pygame.time.Clock()
+
+    # place pellets in cells that have at least one direction 
+    # in which Pac-Man can move (not enclosed by walls)
+    def create_pellets(self) -> set[tuple[int, int]]:
+        pellets = set()
+        for y in range(self.maze.height):
+            for x in range(self.maze.width):
+                if any(
+                    self.maze.can_move(x, y, direction)
+                    for direction in Direction
+                ):
+                    pellets.add((x, y))
+        return pellets
+
+    def check_pellets(self) -> bool:
+        position = (self.player.x, self.player.y)
+        if position in self.pellets:
+            self.pellets.remove(position)
+            self.score += self.config.points_per_pacgum
+            print(f"Score: {self.score}")  # TO DELETE !!!
+            if not self.pellets:
+                print("Level complete!")  # TO DELETE !!!
+                return True  # All pellets collected, level complete
+        return False
+
+    def next_level(self) -> None:
+        self.level_index += 1
+        if self.level_index >= len(self.config.level):
+            self.running = False
+            # display a victory screen instead of closing the game  !! TO DO
+            return
+        self.start_level()
+
+    def start_level(self) -> None:
+        level = self.config.level[self.level_index]
+        # Generate the maze for this level
+        self.maze = Maze(
+            width=level.width,
+            height=level.height,
+            seed=self.config.seed,
+        )
+        # Reset Pac-Man's position
+        self.start_x = self.maze.width // 2
+        self.start_y = self.maze.height - 2
+        self.player.reset(self.start_x, self.start_y)
+        # Generate new pellets
+        self.pellets = self.create_pellets()
+        self.pellets.discard((self.start_x, self.start_y))
+        # Update the renderer for the new maze
         self.renderer = Renderer(self.maze)
-        self.move_interval = 150
-        self.move_timer = 0
-        self.running = True
-        self.clock = pygame.time.Clock()
+        # Reset movement timing
+        self.move_timer = 0                  
 
     # Run the game loop
     def run(self) -> None:
@@ -62,8 +117,8 @@ class Game:
             # draw the current state of the game
             self.renderer.screen.fill("black")
             self.renderer.draw_maze()
+            self.renderer.draw_pellets(self.pellets)  # jana
             self.renderer.draw_player(self.player.x, self.player.y)
-            # self.renderer.draw_pellets(self.pellets)  # jana
             # self.renderer.draw_ghosts(self.ghosts)    # mickael
 
             # Display the newly rendered frame on the screen
@@ -84,5 +139,24 @@ class Game:
     def update(self, dt: int) -> None:
         self.move_timer += dt
         while self.move_timer >= self.move_interval:
-            self.player.move(self.maze)
             self.move_timer -= self.move_interval
+            moved = self.player.move(self.maze)
+            if moved and self.check_pellets():
+                print("in update: level complete!")  # TO DELETE !!!
+                self.next_level()
+                return  # Level complete, exit update to start next level
+
+    # def check_collisions(self) -> None:
+    #     ...
+
+    def player_caught(self) -> None:
+        self.lives -= 1
+        if self.lives <= 0:
+            self.running = False
+            return
+        self.player.reset(self.start_x, self.start_y)
+        # for ghost in self.ghosts:
+        #     ghost.reset()
+
+    # def next_level(self) -> None:
+    #     ...

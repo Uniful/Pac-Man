@@ -63,8 +63,17 @@ class Renderer:
             CELL_SIZE // 3,
         )
 
-    # def draw_pellets(self, pellets):      # jana
-    #     ...
+    def draw_pellets(self, pellets: set[tuple[int, int]]) -> None:
+        for x, y in pellets:
+            center_x = x * CELL_SIZE + CELL_SIZE // 2
+            center_y = y * CELL_SIZE + CELL_SIZE // 2
+
+            pygame.draw.circle(
+                self.screen,
+                "white",
+                (center_x, center_y),
+                3,
+            )
 
     # def draw_ghosts(self, ghosts):        # mickael
     #     ...
