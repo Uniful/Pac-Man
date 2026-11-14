@@ -116,9 +116,14 @@ class Game:
 
             # draw the current state of the game
             self.renderer.screen.fill("black")
+            self.renderer.draw_hud(score=self.score,
+                                   level=self.level_index + 1,  # idx from 0 
+                                   lives=self.lives)
             self.renderer.draw_maze()
             self.renderer.draw_pellets(self.pellets)  # jana
-            self.renderer.draw_player(self.player.x, self.player.y)
+            self.renderer.draw_player(self.player.x,
+                                      self.player.y,
+                                      self.player.direction)
             # self.renderer.draw_ghosts(self.ghosts)    # mickael
 
             # Display the newly rendered frame on the screen
