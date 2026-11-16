@@ -97,3 +97,9 @@ real parser, for little benefit.
 
 16.11.2026 - Monday - Mickael
 >>>>>>> Stashed changes
+
+## No `pacgum` key: pacgums fill every reachable cell
+The subject suggests a `pacgum` key. We place a pacgum on every cell
+reachable from the player start (BFS), except the player start and the
+4 corners, which hold the super-pacgums. The number of pacgums therefore
+follows the maze size, and a level can never contain an unreachable pacgum.

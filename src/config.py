@@ -12,6 +12,10 @@ DEFAULT_POINTS_PER_SUPER_PACGUM = 50
 DEFAULT_POINTS_PER_GHOST = 200
 DEFAULT_SEED = 42
 DEFAULT_LEVEL_MAX_TIME = 90
+DEFAULT_EDIBLE_DURATION = 7
+DEFAULT_GHOST_RESPAWN_DELAY = 5
+DEFAULT_PLAYER_MOVE_INTERVAL = 150
+DEFAULT_GHOST_MOVE_INTERVAL = 180
 
 MIN_WIDTH = 5
 MAX_WIDTH = 100
@@ -26,6 +30,12 @@ MAX_SEED = 2_147_483_647
 MIN_LEVEL_MAX_TIME = 10
 MAX_LEVEL_MAX_TIME = 180
 MIN_LEVELS = 10
+MIN_EDIBLE_DURATION = 1
+MAX_EDIBLE_DURATION = 30
+MIN_GHOST_RESPAWN_DELAY = 1
+MAX_GHOST_RESPAWN_DELAY = 30
+MIN_MOVE_INTERVAL = 50
+MAX_MOVE_INTERVAL = 1000
 
 
 @dataclass
@@ -48,6 +58,10 @@ class Config:
     seed: int = DEFAULT_SEED
     level_max_time: int = DEFAULT_LEVEL_MAX_TIME
     level: list[LevelConfig] = field(default_factory=list)
+    edible_duration: int = DEFAULT_EDIBLE_DURATION
+    ghost_respawn_delay: int = DEFAULT_GHOST_RESPAWN_DELAY
+    player_move_interval: int = DEFAULT_PLAYER_MOVE_INTERVAL
+    ghost_move_interval: int = DEFAULT_GHOST_MOVE_INTERVAL
 
 
 class ConfigLoader:
@@ -328,6 +342,34 @@ class ConfigLoader:
             MIN_LEVEL_MAX_TIME,
             MAX_LEVEL_MAX_TIME,
             )
+        edible = self._get_int(
+            d,
+            "edible_duration",
+            DEFAULT_EDIBLE_DURATION,
+            MIN_EDIBLE_DURATION,
+            MAX_EDIBLE_DURATION
+        )
+        respawn = self._get_int(
+            d,
+            "ghost_respawn_delay",
+            DEFAULT_GHOST_RESPAWN_DELAY,
+            MIN_GHOST_RESPAWN_DELAY,
+            MAX_GHOST_RESPAWN_DELAY
+        )
+        player_move = self._get_int(
+            d,
+            "player_move_interval",
+            DEFAULT_PLAYER_MOVE_INTERVAL,
+            MIN_MOVE_INTERVAL,
+            MAX_MOVE_INTERVAL
+        )
+        ghost_move = self._get_int(
+            d,
+            "ghost_move_interval",
+            DEFAULT_GHOST_MOVE_INTERVAL,
+            MIN_MOVE_INTERVAL,
+            MAX_MOVE_INTERVAL
+        )
         return Config(
             highscore_filename=high_score,
             lives=lives,
@@ -336,5 +378,9 @@ class ConfigLoader:
             points_per_ghost=ghosts,
             seed=seed,
             level_max_time=max_time,
-            level=self._get_levels()
+            level=self._get_levels(),
+            edible_duration=edible,
+            ghost_respawn_delay=respawn,
+            player_move_interval=player_move,
+            ghost_move_interval=ghost_move
         )

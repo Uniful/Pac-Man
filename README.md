@@ -59,3 +59,5 @@ The virtual environment (`.venv/`) is generated locally and is not included in t
 
 ## Notes:
 The configuration file must have a .json extension. Lines starting with # or // are comments. Inline and block comments are not supported.
+
+There is no pacgum key: pacgums are placed on every reachable cell of the maze.
