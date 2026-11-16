@@ -3,17 +3,19 @@ Issue	Task	Assigned to
 #1	JSON configuration loader	    Mickael
 #3	Configuration validation	    Mickael
 #4	Maze generator integration	    Jana
-#5	Graphical window and renderer	Jana
+#5	Graphical window and renderer	      jana
 #6	Main menu	                    To decide
-#7	Player movement	                To decide
-#8	Ghost movement and AI	        To decide
-#9	Pacgums and scoring	            To decide
+#7	Player movement	                jana
+#8	Ghost movement and AI	        mike
+#9	Pacgums and scoring	          jana
 #10	Highscore system	            To decide
 #11	Game progression and levels	    To decide
 #12	Cheat mode	                    To decide
 #13	Testing	                        Together
 #14	Packaging and deployment	    To decide
 #15	README and documentation	    Together
+
+pdf evaluation
 
 GitHub Issues are essentially tasks, but
 they can also represent bugs, feature requests, 
