@@ -17,8 +17,6 @@ def main() -> None:
     config = loader.load()
     if config is None:
         sys.exit(1)
-    print(config)
-
     game = Game(config)
     game.run()
 
