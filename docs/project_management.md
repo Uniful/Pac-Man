@@ -42,7 +42,7 @@ GITHUB ISSUE #1
                │
                ▼
           WRITE CODE
-         src/loader.py
+         src/config.py
                │
                ▼
            COMMIT

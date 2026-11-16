@@ -78,4 +78,22 @@ https://www.scribd.com/document/834358015/Howto-Argparse
 NEXT MEETING:
 -------------------------------------------------------------------
 8. 11. 2026 - Monday
+<<<<<<< Updated upstream
 15. 11. 2026 - Monday
+=======
+
+## Config: dataclasses instead of pydantic
+The subject asks to replace each invalid value with a default and go on,
+not to reject the whole file. Dataclasses with our own `_get_int` /
+`_get_str` validators do exactly that, with no extra dependency.
+
+## Config file must have a .json extension
+`pac-man.py` refuses a file whose name does not end with `.json`, so the
+user gets a clear message at once instead of a JSON parsing error.
+
+## Comments: full lines starting with # or //
+Inline (`"lives": 3  // ...`) and block (`/* */`) comments are not supported: detecting `//` inside a string value (e.g. a URL) would need a
+real parser, for little benefit.
+
+16.11.2026 - Monday - Mickael
+>>>>>>> Stashed changes
