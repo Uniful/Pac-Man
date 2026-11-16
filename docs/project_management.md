@@ -3,13 +3,13 @@ Issue	Task	Assigned to
 #1	JSON configuration loader	    Mickael
 #3	Configuration validation	    Mickael
 #4	Maze generator integration	    Jana
-#5	Graphical window and renderer	      jana
+#5	Graphical window and renderer	Jana
 #6	Main menu	                    To decide
-#7	Player movement	                jana
-#8	Ghost movement and AI	        mike
-#9	Pacgums and scoring	          jana
-#10	Highscore system	            To decide
-#11	Game progression and levels	    To decide
+#7	Player movement	               jana
+#8	Ghost movement and AI	        mickael
+#9	Pacgums and scoring	            jana
+#10	Highscore system	            mickael
+#11	Game progression and levels	    jana
 #12	Cheat mode	                    To decide
 #13	Testing	                        Together
 #14	Packaging and deployment	    To decide
