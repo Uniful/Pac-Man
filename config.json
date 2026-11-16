@@ -1,8 +1,10 @@
-# config.py
-
-# Lines starting with # are comments and must be ignored. You may also
-# support additional comment styles (e.g., C or C++).
-
+# Pac-man configuration file
+#
+# Lines starting with # or // are comments and must be ignored.
+# * Durations: edible_duration, ghost_respawn_delay, level_max_time in seconds,
+# * Speeds: player_move_interval, ghost_move_interval in miliseconds
+# * Levels: at least 10, missing ones are completed with defaults.
+#
 # • highscore_filename
 # • level array of multiple levels
 # • width , height for each level
@@ -23,6 +25,10 @@
   "lives": 3,
   "seed": 42,
   "level_max_time": 90,
+  "edible_duration": 7,
+  "ghost_respawn_delay": 5,
+  "player_move_interval": 150,
+  "ghost_move_interval": 180,
 
   # Scoring
   "points_per_pacgum": 10,

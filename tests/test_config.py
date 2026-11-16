@@ -73,6 +73,10 @@ def full_config() -> dict[str, object]:
         "seed": 123,
         "level_max_time": 120,
         "level": valid_levels(MIN_LEVELS),
+        "edible_duration": 10,
+        "ghost_respawn_delay": 8,
+        "player_move_interval": 120,
+        "ghost_move_interval": 200,
     }
 
 
@@ -105,6 +109,10 @@ def test_full_valid_config(tmp_path: Path) -> None:
     assert len(config.level) == MIN_LEVELS
     assert config.level[0].width == 15
     assert loader.warnings == []
+    assert config.edible_duration == 10
+    assert config.ghost_respawn_delay == 8
+    assert config.player_move_interval == 120
+    assert config.ghost_move_interval == 200
 
 
 # ---------- file and JSON errors ----------
