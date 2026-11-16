@@ -1,6 +1,8 @@
 # game.py
 
 import pygame
+import time
+import random
 
 from src.config import Config
 from src.direction import Direction
@@ -15,6 +17,7 @@ class Game:
         # Start with the first level
         self.level_index: int = 0
         level = self.config.level[self.level_index]
+        self.remaining_time: float = float(self.config.level_max_time)
 
         # Maze
         self.maze: Maze = Maze(
@@ -29,7 +32,7 @@ class Game:
         self.player: Player = Player(self.start_x, self.start_y)
         self.lives: int = self.config.lives
 
-        # Ghosts into corners                                           # mickael
+        # Ghosts                                                        # mickael
 
         # Pellets into all empty cells (excluding enclosed cells)       # jana
         self.pellets: set[tuple[int, int]] = self.create_pellets()
@@ -39,12 +42,16 @@ class Game:
         # Initialize pygame and the renderer
         pygame.init()
         self.renderer: Renderer = Renderer(self.maze)
+        # Pac-Man moves approximately once every 150 milliseconds
+        # independently of the frame rate
+        # Rendering: approximately 60 frames per second
+        # Pac-Man movement: approximately 6.7 cells per second
         self.move_interval: int = 150
-        self.move_timer: int = 0
+        self.move_timer: float = 0.0
         self.running: bool = True
-        self.clock: pygame.time.Clock = pygame.time.Clock()
+        # self.clock: pygame.time.Clock = pygame.time.Clock()
 
-    # place pellets in cells that have at least one direction 
+    # place pellets in cells that have at least one direction
     # in which Pac-Man can move (not enclosed by walls)
     def create_pellets(self) -> set[tuple[int, int]]:
         pellets = set()
@@ -78,11 +85,12 @@ class Game:
 
     def start_level(self) -> None:
         level = self.config.level[self.level_index]
+        seed = random.randrange(2**32)
         # Generate the maze for this level
         self.maze = Maze(
             width=level.width,
             height=level.height,
-            seed=self.config.seed,
+            seed=seed,
         )
         # Reset Pac-Man's position
         self.start_x = self.maze.width // 2
@@ -94,14 +102,17 @@ class Game:
         # Update the renderer for the new maze
         self.renderer = Renderer(self.maze)
         # Reset movement timing
-        self.move_timer = 0                  
+        self.move_timer = 0.0
+        # reset countdown for the new level
+        self.remaining_time = float(self.config.level_max_time)
 
     # Run the game loop
     def run(self) -> None:
+        previous_time = time.monotonic()  # measure elapsed time in seconds
         while self.running:
-            # Limit the frame rate to 60 FPS
-            # Time elapsed since previous frame
-            dt = self.clock.tick(60)
+            current_time = time.monotonic()
+            dt = (current_time - previous_time) * 1000  # to milliseconds
+            previous_time = current_time
             # Process keyboard and window events:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
@@ -110,15 +121,18 @@ class Game:
                     direction = self.get_direction(event.key)
                     if direction is not None:
                         self.player.set_direction(direction)
+            # if not self.running:
+            #     break
+            self.update(dt)
             if not self.running:
                 break
-            self.update(dt)
 
             # draw the current state of the game
             self.renderer.screen.fill("black")
             self.renderer.draw_hud(score=self.score,
-                                   level=self.level_index + 1,  # idx from 0 
-                                   lives=self.lives)
+                                   level=self.level_index + 1,  # idx from 0
+                                   lives=self.lives,
+                                   t=self.remaining_time,)
             self.renderer.draw_maze()
             self.renderer.draw_pellets(self.pellets)  # jana
             self.renderer.draw_player(self.player.x,
@@ -128,6 +142,7 @@ class Game:
 
             # Display the newly rendered frame on the screen
             pygame.display.flip()
+            time.sleep(1 / 60)
         pygame.quit()
 
     def get_direction(self, key: int) -> Direction | None:
@@ -141,7 +156,26 @@ class Game:
             return Direction.EAST
         return None
 
-    def update(self, dt: int) -> None:
+    def update(self, dt: float) -> None:
+
+        # print(f"dt: {dt:.2f} ms")
+        # print(f"Time before: {self.remaining_time:.2f} s")
+        # self.remaining_time -= dt / 1000
+        # print(f"Time after: {self.remaining_time:.2f} s")
+        # if self.remaining_time <= 0:
+        #     print("TIME OUT!")
+        #     self.remaining_time = 0
+        #     self.running = False
+        #     return
+
+        # Update level countdown (dt is in milliseconds)
+        self.remaining_time -= dt / 1000
+        if self.remaining_time <= 0:
+            self.remaining_time = 0
+            self.running = False  # temporary !!! later to handle timeout
+            return
+
+        # Update pacman movement
         self.move_timer += dt
         while self.move_timer >= self.move_interval:
             self.move_timer -= self.move_interval

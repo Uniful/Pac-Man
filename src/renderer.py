@@ -1,15 +1,11 @@
 # renderer.py
 
 """
-Renderer reads the objects' positions but does not modify them.
+The Renderer displays the maze, player, pellets, ghosts, and HUD.
+It reads the game state but does not modify it.
 
-1. Open a Pygame window.
-2. Calculate cell dimensions.
-3. Draw the walls using maze.has_wall().
-4. Update the display.
-5. Draw the player possition .
-6. Add keyboard event handling to continuously move the player.
-7. Draw the ghosts and pellets.
+All sprites are loaded once during initialization.
+The maze is rendered using 32x32 pixel wall images.
 
 For this first version:
 cell-by-cell movement, not smooth pixel movement.
@@ -21,12 +17,13 @@ Smooth animation can be added later if needed.
 """
 
 import pygame
+import math
+
 from src.direction import Direction
 from src.maze import Maze
-from src.player import Player
 
 CELL_SIZE = 32
-HUD_HEIGHT = 40
+HUD_HEIGHT = 40 * 4
 
 
 class Renderer:
@@ -37,18 +34,21 @@ class Renderer:
             maze.height * CELL_SIZE + HUD_HEIGHT,
         ))
         pygame.display.set_caption("Pac-Man")
-        
+
         self.wall_images: dict[int, pygame.Surface] = {}
         for mask in range(16):  # 16 wall configurations (4 walls, 2^4=16)
             filename = f"assets/wall_{mask:02d}.png"
             image = pygame.image.load(filename).convert_alpha()  # transparent
             self.wall_images[mask] = image
-        
+
         self.pacman_images: dict[Direction, pygame.Surface] = {}
         for direction in Direction:
             filename = f"assets/pacman_{direction.name.lower()}.png"
             image = pygame.image.load(filename).convert_alpha()
             self.pacman_images[direction] = image
+
+        self.pellet_image: pygame.Surface = pygame.image.load(
+            "assets/pellet.png").convert_alpha()
         
         self.font = pygame.font.Font(None, 28)
 
@@ -70,18 +70,26 @@ class Renderer:
         self.screen.blit(image, (x * CELL_SIZE, y * CELL_SIZE))
 
     def draw_pellets(self, pellets: set[tuple[int, int]]) -> None:
-        image = pygame.image.load("assets/pellet.png").convert_alpha()
         for x, y in pellets:
-            self.screen.blit(image, (x * CELL_SIZE, y * CELL_SIZE))
+            self.screen.blit(self.pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
 
     # def draw_ghosts(self, ghosts):        # mickael
     #     ...
 
-    def draw_hud(self, score: int, level: int, lives: int) -> None:
-        text = f"SCORE: {score}    LEVEL: {level}    LIVES: {lives}"
-        surface = self.font.render(text, True, "white")
+    def draw_hud(self, score: int, level: int, lives: int, t: float) -> None:
+        sec = math.ceil(t)  # ceil = ceiling : 74.8 => 75 
+        # text = f"SCORE: {score}    LEVEL: {level}  LIVES: {lives} TIME: {sec}"
+        texts = [  # pygame.font.render() does not support multiline text
+            f"SCORE: {score}",  # so list is made and rendering in for loop
+            f"LEVEL: {level}",
+            f"LIVES: {lives}",
+            f"TIME: {sec}",
+        ]
         y = self.maze.height * CELL_SIZE + 8
-        self.screen.blit(surface, (10, y))
+        for text in texts:
+            surface = self.font.render(text, True, "white")
+            self.screen.blit(surface, (10, y))
+            y += 40
 
     # def render(self, game):
     #     ...
