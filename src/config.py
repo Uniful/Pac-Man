@@ -120,7 +120,8 @@ class ConfigLoader:
         """
         result: list[str] = []
         for line in text.splitlines():
-            if line.lstrip().startswith("#"):
+            stripped = line.lstrip()
+            if stripped.startswith("#") or stripped.startswith("//"):
                 result.append("")
             else:
                 result.append(line)

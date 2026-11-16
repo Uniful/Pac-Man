@@ -56,3 +56,6 @@ make lint
 The repository includes `pyproject.toml`, `uv.lock`, and the maze generator wheel to ensure consistent dependency installation across different machines.
 
 The virtual environment (`.venv/`) is generated locally and is not included in the repository.
+
+## Notes:
+The configuration file must have a .json extension. Lines starting with # or // are comments. Inline and block comments are not supported.
