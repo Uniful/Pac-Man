@@ -34,10 +34,14 @@ git branch -a       # lists all branches (local and remote)
 git switch --track origin/new_branch_name
 
 git fetch origin	        # Updates remote-tracking branches
-git fetch --prune origin  # the above plus removes references to deleted remote branches
+git fetch --prune origin  # the above plus removes references to
+                            deleted remote branches
 	
 Deletes a local branch if Git considers that it is safely merged
 git branch -d new_branch_name
+
+Delete a remote branch on GitHub:
+git push origin --delete branch-name
 
 ----------------------------------------------------------------
 

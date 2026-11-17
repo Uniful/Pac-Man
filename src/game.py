@@ -27,14 +27,14 @@ class Game:
         )
 
         # Player, starts at the middle bottom of the maze
-        self.start_x: int = self.maze.width // 2
-        self.start_y: int = self.maze.height - 2
+        self.start_x: int = self.maze.width // 2 - 1 + (self.maze.width % 2)
+        self.start_y: int = self.maze.height // 2
         self.player: Player = Player(self.start_x, self.start_y)
         self.lives: int = self.config.lives
 
-        # Ghosts                                                        # mickael
+        # Ghosts       # mickael
 
-        # Pellets into all empty cells (excluding enclosed cells)       # jana
+        # Pellets into all empty cells (excluding enclosed cells)
         self.pellets: set[tuple[int, int]] = self.create_pellets()
         self.pellets.discard((self.start_x, self.start_y))
         self.score: int = 0
@@ -93,8 +93,8 @@ class Game:
             seed=seed,
         )
         # Reset Pac-Man's position
-        self.start_x = self.maze.width // 2
-        self.start_y = self.maze.height - 2
+        self.start_x = self.maze.width // 2 - 1 + (self.maze.width % 2)
+        self.start_y = self.maze.height // 2
         self.player.reset(self.start_x, self.start_y)
         # Generate new pellets
         self.pellets = self.create_pellets()
