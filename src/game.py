@@ -9,6 +9,7 @@ from src.direction import Direction
 from src.maze import Maze
 from src.renderer import Renderer
 from src.player import Player
+from src.pellets import Pellets
 
 
 class Game:
@@ -31,12 +32,12 @@ class Game:
         self.start_y: int = self.maze.height // 2
         self.player: Player = Player(self.start_x, self.start_y)
         self.lives: int = self.config.lives
+        self.power_time: float = 0.0
 
         # Ghosts       # mickael
 
         # Pellets into all empty cells (excluding enclosed cells)
-        self.pellets: set[tuple[int, int]] = self.create_pellets()
-        self.pellets.discard((self.start_x, self.start_y))
+        self.pellets = Pellets(self.maze, (self.start_x, self.start_y))
         self.score: int = 0
 
         # Initialize pygame and the renderer
@@ -46,34 +47,21 @@ class Game:
         # independently of the frame rate
         # Rendering: approximately 60 frames per second
         # Pac-Man movement: approximately 6.7 cells per second
-        self.move_interval: int = 150
+        self.move_interval: int = self.config.player_move_interval  # milliseconds
         self.move_timer: float = 0.0
         self.running: bool = True
         # self.clock: pygame.time.Clock = pygame.time.Clock()
 
-    # place pellets in cells that have at least one direction
-    # in which Pac-Man can move (not enclosed by walls)
-    def create_pellets(self) -> set[tuple[int, int]]:
-        pellets = set()
-        for y in range(self.maze.height):
-            for x in range(self.maze.width):
-                if any(
-                    self.maze.can_move(x, y, direction)
-                    for direction in Direction
-                ):
-                    pellets.add((x, y))
-        return pellets
-
     def check_pellets(self) -> bool:
         position = (self.player.x, self.player.y)
-        if position in self.pellets:
-            self.pellets.remove(position)
+        collected = self.pellets.collect(position)
+        if collected == "regular":
             self.score += self.config.points_per_pacgum
-            print(f"Score: {self.score}")  # TO DELETE !!!
-            if not self.pellets:
-                print("Level complete!")  # TO DELETE !!!
-                return True  # All pellets collected, level complete
-        return False
+        elif collected == "super":
+            self.score += self.config.points_per_super_pacgum
+            self.activate_power_mode()
+        # True only when PacMan has collected a pellet and No pellets remain
+        return collected is not None and self.pellets.is_empty()
 
     def next_level(self) -> None:
         self.level_index += 1
@@ -97,14 +85,15 @@ class Game:
         self.start_y = self.maze.height // 2
         self.player.reset(self.start_x, self.start_y)
         # Generate new pellets
-        self.pellets = self.create_pellets()
-        self.pellets.discard((self.start_x, self.start_y))
+        self.pellets = Pellets(self.maze, (self.start_x, self.start_y))
         # Update the renderer for the new maze
         self.renderer = Renderer(self.maze)
         # Reset movement timing
         self.move_timer = 0.0
         # reset countdown for the new level
         self.remaining_time = float(self.config.level_max_time)
+        # reset edible time power time
+        self.power_time = 0.0
 
     # Run the game loop
     def run(self) -> None:
@@ -121,8 +110,8 @@ class Game:
                     direction = self.get_direction(event.key)
                     if direction is not None:
                         self.player.set_direction(direction)
-            # if not self.running:
-            #     break
+            if not self.running:
+                break
             self.update(dt)
             if not self.running:
                 break
@@ -134,7 +123,8 @@ class Game:
                                    lives=self.lives,
                                    t=self.remaining_time,)
             self.renderer.draw_maze()
-            self.renderer.draw_pellets(self.pellets)  # jana
+            self.renderer.draw_pellets(self.pellets.regular,
+                                       self.pellets.super)
             self.renderer.draw_player(self.player.x,
                                       self.player.y,
                                       self.player.direction)
@@ -175,6 +165,11 @@ class Game:
             self.running = False  # temporary !!! later to handle timeout
             return
 
+        # Update power mode countdown
+        # max(0.0, ...) prevents the timer from becoming negative
+        if self.power_time > 0:
+            self.power_time = max(0.0, self.power_time - dt / 1000)
+
         # Update pacman movement
         self.move_timer += dt
         while self.move_timer >= self.move_interval:
@@ -185,11 +180,18 @@ class Game:
                 self.next_level()
                 return  # Level complete, exit update to start next level
 
-    # def check_collisions(self) -> None:
-    #     ...
+    def check_collisions(self) -> None:
+        for ghost in self.ghosts:
+            if ghost.x == self.player.x and ghost.y == self.player.y:
+                if self.power_time > 0:
+                    print("eating ghost")
+                    # Pac-Man eats the ghost
+                else:
+                    self.player_caught()
 
     def player_caught(self) -> None:
         self.lives -= 1
+        self.power_time = 0.0
         if self.lives <= 0:
             self.running = False
             return
@@ -197,5 +199,5 @@ class Game:
         # for ghost in self.ghosts:
         #     ghost.reset()
 
-    # def next_level(self) -> None:
-    #     ...
+    def activate_power_mode(self) -> None:
+        self.power_time = float(self.config.edible_duration)

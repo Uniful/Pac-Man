@@ -50,6 +50,9 @@ class Renderer:
         self.pellet_image: pygame.Surface = pygame.image.load(
             "assets/pellet.png").convert_alpha()
         
+        self.super_pellet_image: pygame.Surface = pygame.image.load(
+            "assets/super_pellet.png").convert_alpha()
+        
         self.font = pygame.font.Font(None, 28)
 
     # a wall shared by two adjacent cells will be drawn twice
@@ -69,9 +72,14 @@ class Renderer:
 
         self.screen.blit(image, (x * CELL_SIZE, y * CELL_SIZE))
 
-    def draw_pellets(self, pellets: set[tuple[int, int]]) -> None:
-        for x, y in pellets:
+    def draw_pellets(self,
+            regular: set[tuple[int, int]],
+            super_pellets: set[tuple[int, int]]) -> None:
+        for x, y in regular:
             self.screen.blit(self.pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
+        for x, y in super_pellets:
+            self.screen.blit(
+                self.super_pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
 
     # def draw_ghosts(self, ghosts):        # mickael
     #     ...
