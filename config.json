@@ -28,7 +28,7 @@
   "edible_duration": 7,
   "ghost_respawn_delay": 5,
   "player_move_interval": 150,
-  "ghost_move_interval": 180,
+  "ghost_move_interval": 750,
 
   # Scoring
   "points_per_pacgum": 10,
