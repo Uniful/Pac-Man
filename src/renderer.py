@@ -21,6 +21,7 @@ import math
 
 from src.direction import Direction
 from src.maze import Maze
+from src.ghost import Ghost, GhostState
 
 CELL_SIZE = 32
 HUD_HEIGHT = 40 * 4
@@ -52,6 +53,12 @@ class Renderer:
         
         self.super_pellet_image: pygame.Surface = pygame.image.load(
             "assets/super_pellet.png").convert_alpha()
+
+        self.ghost_images: list[pygame.Surface] = []
+        for color in ("red", "pink", "cyan", "orange"):
+            image = pygame.image.load(
+                f"assets/ghost_{color}.png").convert_alpha()
+            self.ghost_images.append(image)
         
         self.font = pygame.font.Font(None, 28)
 
@@ -81,8 +88,19 @@ class Renderer:
             self.screen.blit(
                 self.super_pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
 
-    # def draw_ghosts(self, ghosts):        # mickael
-    #     ...
+    def draw_ghosts(self, ghosts: list[Ghost]) -> None:
+        """Draw each ghost with the sprite of its color.
+
+        Eaten ghosts are not drawn, frightened ghosts blink.
+        """
+        for ghost in ghosts:
+            if ghost.state == GhostState.EATEN:
+                continue
+            if ghost.state == GhostState.FRIGHTENED:
+                if int(ghost.state_timer // 200) % 2 == 0:
+                    continue
+            image = self.ghost_images[ghost.index % len(self.ghost_images)]
+            self.screen.blit(image, (ghost.x * CELL_SIZE, ghost.y * CELL_SIZE))
 
     def draw_hud(self, score: int, level: int, lives: int, t: float) -> None:
         sec = math.ceil(t)  # ceil = ceiling : 74.8 => 75 

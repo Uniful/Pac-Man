@@ -4,12 +4,14 @@ import pygame
 import time
 import random
 
-from src.config import Config
+from src.config import Config, MAX_SEED
 from src.direction import Direction
 from src.maze import Maze
 from src.renderer import Renderer
 from src.player import Player
 from src.pellets import Pellets
+from src.ghost import Ghost, GhostState
+from src.pathfinding import distance_map
 
 
 class Game:
@@ -21,6 +23,7 @@ class Game:
         self.remaining_time: float = float(self.config.level_max_time)
 
         # Maze
+        self.rng = random.Random()
         self.maze: Maze = Maze(
             width=level.width,
             height=level.height,
@@ -35,6 +38,7 @@ class Game:
         self.power_time: float = 0.0
 
         # Ghosts       # mickael
+        self.ghosts: list[Ghost] = self.create_ghosts()
 
         # Pellets into all empty cells (excluding enclosed cells)
         self.pellets = Pellets(self.maze, (self.start_x, self.start_y))
@@ -49,8 +53,19 @@ class Game:
         # Pac-Man movement: approximately 6.7 cells per second
         self.move_interval: int = self.config.player_move_interval  # milliseconds
         self.move_timer: float = 0.0
+        self.ghost_timer: float = 0.0
         self.running: bool = True
         # self.clock: pygame.time.Clock = pygame.time.Clock()
+
+    def create_ghosts(self) -> list[Ghost]:
+        """Place one ghost in each corner of the current maze."""
+        w, h = self.maze.width, self.maze.height
+        list_ghost: list[Ghost] = []
+        list_ghost.append(Ghost(0, 0, self.rng, index=0))
+        list_ghost.append(Ghost(w - 1, 0, self.rng, index=1))
+        list_ghost.append(Ghost(0, h - 1, self.rng, index=2))
+        list_ghost.append(Ghost(w - 1, h - 1, self.rng, index=3))
+        return list_ghost
 
     def check_pellets(self) -> bool:
         position = (self.player.x, self.player.y)
@@ -73,13 +88,15 @@ class Game:
 
     def start_level(self) -> None:
         level = self.config.level[self.level_index]
-        seed = random.randrange(2**32)
+        seed = self.rng.randint(0, MAX_SEED)
         # Generate the maze for this level
         self.maze = Maze(
             width=level.width,
             height=level.height,
             seed=seed,
         )
+        # Ghosts, one at each corner
+        self.ghosts = self.create_ghosts()
         # Reset Pac-Man's position
         self.start_x = self.maze.width // 2 - 1 + (self.maze.width % 2)
         self.start_y = self.maze.height // 2
@@ -89,6 +106,7 @@ class Game:
         # Update the renderer for the new maze
         self.renderer = Renderer(self.maze)
         # Reset movement timing
+        self.ghost_timer = 0.0
         self.move_timer = 0.0
         # reset countdown for the new level
         self.remaining_time = float(self.config.level_max_time)
@@ -128,7 +146,7 @@ class Game:
             self.renderer.draw_player(self.player.x,
                                       self.player.y,
                                       self.player.direction)
-            # self.renderer.draw_ghosts(self.ghosts)    # mickael
+            self.renderer.draw_ghosts(self.ghosts)
 
             # Display the newly rendered frame on the screen
             pygame.display.flip()
@@ -145,6 +163,13 @@ class Game:
         if key == pygame.K_RIGHT:
             return Direction.EAST
         return None
+
+    def ghost_cells(self) -> list[tuple[int, int]]:
+        ghost_pos: list[tuple[int, int]] = []
+        """Return the current cell of every ghost."""
+        for ghost in self.ghosts:
+            ghost_pos.append((ghost.x, ghost.y))
+        return ghost_pos
 
     def update(self, dt: float) -> None:
 
@@ -174,20 +199,58 @@ class Game:
         self.move_timer += dt
         while self.move_timer >= self.move_interval:
             self.move_timer -= self.move_interval
+            player_from = (self.player.x, self.player.y)
             moved = self.player.move(self.maze)
+            if self.check_collisions(player_from, self.ghost_cells()):
+                return
             if moved and self.check_pellets():
                 print("in update: level complete!")  # TO DELETE !!!
                 self.next_level()
                 return  # Level complete, exit update to start next level
 
-    def check_collisions(self) -> None:
+        # Ghost timer (frightened, eaten follow real time)
         for ghost in self.ghosts:
-            if ghost.x == self.player.x and ghost.y == self.player.y:
-                if self.power_time > 0:
-                    print("eating ghost")
-                    # Pac-Man eats the ghost
-                else:
-                    self.player_caught()
+            ghost.update(dt)
+
+        # Ghosts move one cell every ghost_move_interval ms
+        self.ghost_timer += dt
+        while self.ghost_timer >= self.config.ghost_move_interval:
+            self.ghost_timer -= self.config.ghost_move_interval
+            ghost_from = self.ghost_cells()
+            target = (self.player.x, self.player.y)
+            distances = distance_map(self.maze, target)
+            for ghost in self.ghosts:
+                ghost.move(self.maze, distances)
+            if self.check_collisions(target, ghost_from):
+                return
+
+    def check_collisions(self, player_from: tuple[int, int],
+                         ghosts_from: list[tuple[int, int]]) -> bool:
+        """Handle every contact between Pac-Man and a ghost.
+        
+        Args:
+            player_from: player's cell before the last step.
+            ghosts_from: each ghost'cell before the last step.
+        
+        Return:
+            True if Pac-Man was caught (position was reset)"""
+        
+        player_now = self.player.x, self.player.y
+        for ghost, ghost_from in zip(self.ghosts, ghosts_from):
+            if ghost.state == GhostState.EATEN:
+                continue
+            ghost_now = ghost.x, ghost.y
+            same_cell = (ghost_now == player_now)
+            crossed = (ghost_now == player_from) and (ghost_from == player_now)
+            if not (same_cell or crossed):
+                continue
+            if ghost.state == GhostState.FRIGHTENED:
+                ghost.eaten(self.config.ghost_respawn_delay * 1000)
+                self.score += self.config.points_per_ghost
+            else:
+                self.player_caught()
+                return True
+        return False
 
     def player_caught(self) -> None:
         self.lives -= 1
@@ -196,8 +259,11 @@ class Game:
             self.running = False
             return
         self.player.reset(self.start_x, self.start_y)
-        # for ghost in self.ghosts:
-        #     ghost.reset()
+        for ghost in self.ghosts:
+            ghost.reset()
+        self.ghost_timer = 0.0
 
     def activate_power_mode(self) -> None:
         self.power_time = float(self.config.edible_duration)
+        for ghost in self.ghosts:
+            ghost.frighten(self.config.edible_duration * 1000)
