@@ -151,7 +151,7 @@ class Game:
             # Display the newly rendered frame on the screen
             pygame.display.flip()
             time.sleep(1 / 60)
-        pygame.quit()
+        # pygame.quit()
 
     def get_direction(self, key: int) -> Direction | None:
         if key == pygame.K_UP:

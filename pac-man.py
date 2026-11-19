@@ -1,6 +1,8 @@
 import sys
+import pygame
 
 from src.config import ConfigLoader
+from src.menu import Menu
 from src.game import Game
 
 
@@ -17,8 +19,25 @@ def main() -> None:
     config = loader.load()
     if config is None:
         sys.exit(1)
-    game = Game(config)
-    game.run()
+
+    pygame.init()
+
+    menu = Menu()
+    while True:
+        choice = menu.run()
+        if choice == "start":
+            game = Game(config)
+            game.run()
+        elif choice == "highscores":
+            if not menu.show_highscores():
+                break
+        elif choice == "instructions":
+            # Display instructions
+            pass
+        elif choice == "exit":
+            break
+
+    pygame.quit()
 
 
 if __name__ == "__main__":
