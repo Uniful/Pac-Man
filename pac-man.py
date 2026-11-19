@@ -29,8 +29,8 @@ def main() -> None:
             game = Game(config)
             game.run()
         elif choice == "highscores":
-            # Display highscores
-            pass
+            if not menu.show_highscores():
+                break
         elif choice == "instructions":
             # Display instructions
             pass

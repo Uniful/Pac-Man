@@ -3,6 +3,7 @@
 import pygame
 import time
 
+from src.highscores import load_highscores
 
 MENU_WIDTH = 640
 MENU_HEIGHT = 480
@@ -80,17 +81,52 @@ class Menu:
                     return "exit"
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_UP:
-                        self.selected = (
-                            self.selected - 1
-                        ) % len(self.options)
+                        self.selected = (self.selected - 1) % len(self.options)
                     elif event.key == pygame.K_DOWN:
-                        self.selected = (
-                            self.selected + 1
-                        ) % len(self.options)
+                        self.selected = (self.selected + 1) % len(self.options)
                     elif event.key == pygame.K_RETURN:
                         return self.options[self.selected][1]
                     elif event.key == pygame.K_ESCAPE:
                         return "exit"
+
+            time.sleep(0.03)
+
+    def show_highscores(self) -> bool:
+        """Display the top 10 scores until ESC is pressed."""
+        scores = load_highscores()
+
+        self.screen.fill(BLACK)
+
+        # Title
+        title = self.title_font.render("HIGHSCORES", True, YELLOW)
+        self.screen.blit(title, (80, 25))
+
+        # Display scores
+        y = 110
+
+        for index, entry in enumerate(scores, start=1):
+            text = f"{index:2}. {entry['name']:<12} {entry['score']}"
+
+            surface = self.small_font.render(text, True, WHITE)
+            self.screen.blit(surface, (80, y))
+            y += 30
+
+        # Instructions
+        hint = self.small_font.render(
+            "ESC - Back to menu", True, YELLOW
+        )
+        self.screen.blit(hint, (80, 445))
+
+        pygame.display.flip()
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        return True
 
             time.sleep(0.03)
 
