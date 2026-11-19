@@ -8,7 +8,7 @@ Issue	Task	Assigned to
 #7	Player movement	               jana
 #8	Ghost movement and AI	        mickael
 #9	Pacgums and scoring	            jana
-#10	Highscore system	            mickael
+#21	Highscore system	            mickael
 #11	Game progression and levels	    jana
 #12	Cheat mode	                    To decide
 #13	Testing	                        Together

@@ -3,7 +3,9 @@
 import pygame
 import time
 
-from src.highscores import load_highscores
+from src.highscores import (HighscoreTable, 
+                            MAX_NAME_LENGTH,
+                            is_valid_name)
 
 MENU_WIDTH = 640
 MENU_HEIGHT = 480
@@ -16,7 +18,8 @@ YELLOW = (255, 220, 0)
 class Menu:
     """Display the main menu and return the selected action."""
 
-    def __init__(self) -> None:
+    def __init__(self, highscore_path: str) -> None:
+        self.highscore_path = highscore_path
         self.screen = pygame.display.set_mode((MENU_WIDTH, MENU_HEIGHT))
         pygame.display.set_caption("Pac-Man")
 
@@ -93,7 +96,9 @@ class Menu:
 
     def show_highscores(self) -> bool:
         """Display the top 10 scores until ESC is pressed."""
-        scores = load_highscores()
+        table = HighscoreTable(self.highscore_path)
+        table.load()
+        scores = table.entries
 
         self.screen.fill(BLACK)
 
@@ -105,7 +110,7 @@ class Menu:
         y = 110
 
         for index, entry in enumerate(scores, start=1):
-            text = f"{index:2}. {entry['name']:<12} {entry['score']}"
+            text = f"{index:2}. {entry.name:<12} {entry.score}"
 
             surface = self.small_font.render(text, True, WHITE)
             self.screen.blit(surface, (80, y))
@@ -130,5 +135,40 @@ class Menu:
 
             time.sleep(0.03)
 
+    def ask_name(self, score: int) -> str | None:
+        """Let the player type a name for a new highscore.
+        
+        Args:
+            score: The score to display.
+        
+        Returns:
+            The name typed, or None if the player pressed ESC.
+        """
+        name = ""
+        while True:
+            self.screen.fill(BLACK) 
+            lines = [
+                ("NEW HIGHSCORE!", self.menu_font, YELLOW, 100),
+                (f"SCORE: {score}", self.menu_font, WHITE, 160),
+                (f"NAME: {name}_", self.menu_font, WHITE, 240),
+                ("ENTER: Confirm   ESC: Skip", self.small_font, WHITE, 435),
+            ]
+            for text, font, color, y in lines:
+                self.screen.blit(font.render(text, True, color), (80, y))
+            pygame.display.flip()
 
-    
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return None
+                if event.type != pygame.KEYDOWN:
+                    continue
+                if event.key == pygame.K_ESCAPE:
+                    return None
+                if event.key == pygame.K_RETURN and is_valid_name(name):
+                    return name
+                if event.key == pygame.K_BACKSPACE:
+                    name = name[:-1]
+                elif (len(name) < MAX_NAME_LENGTH
+                        and (event.unicode.isalnum() or event.unicode == " ")):
+                    name += event.unicode
+            time.sleep(0.03)

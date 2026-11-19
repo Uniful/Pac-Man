@@ -1,36 +1,97 @@
-# src/highscores.py
+"""Highscores: the 10 best scores, saved un a JSON file."""
 
 import json
+import os
+import sys
+import re
+from dataclasses import dataclass
+
+MAX_ENTRIES = 10
+MAX_NAME_LENGTH = 10
 
 
-def load_highscores(filename: str = "highscores.json") -> list[dict]:
-    """Return the 10 highest scores, sorted from highest to lowest."""
-    try:
-        with open(filename, "r", encoding="utf-8") as file:
-            scores = json.load(file)
-    except (OSError, json.JSONDecodeError):
-        return []
+@dataclass
+class HighscoreEntry:
+    """One line of the highscore table."""
+    name: str
+    score: int
 
-    if not isinstance(scores, list):
-        return []
 
-    valid_scores = []
-    for entry in scores:
-        if not isinstance(entry, dict):
-            continue
-        name = entry.get("name")
-        score = entry.get("score")
-        if (
-            isinstance(name, str)
-            and 0 < len(name) <= 10
-            and all(c.isalnum() or c == " " for c in name)
-            and type(score) is int
-            and score >= 0
-        ):
-            valid_scores.append({"name": name, "score": score})
+def is_valid_name(name: str) -> bool:
+    """Return True if name has 1 to 10 letters, digits or space."""
+    check = r"[a-zA-Z0-9 ]{1,10}"
+    return bool(re.fullmatch(check, name))
 
-    return sorted(
-        valid_scores,
-        key=lambda item: item["score"],
-        reverse=True,
-    )[:10]
+
+class HighscoreTable:
+    """Load, update and save th best scores."""
+
+    def __init__(self, path: str) -> None:
+        """Remember the file path; the table starts empty.
+
+        Args:
+            path: Highscore file, from the config (highscore_filename)
+        """
+        self.path = path
+        self.entries: list[HighscoreEntry] = []
+
+    def load(self) -> None:
+        """Read the file and keep only the valid entries, best first."""
+        self.entries = []
+        try:
+            with open(self.path, "r", encoding="utf-8") as file:
+                data = json.load(file)
+        except (FileNotFoundError):
+            return
+        except (OSError, json.JSONDecodeError) as e:
+            print(f"Warning: cannot read highscores {self.path}: {e}",
+                  file=sys.stderr
+                  )
+            return
+        if not isinstance(data, list):
+            print(f"Warning: {self.path} should be a list: {e}",
+                  file=sys.stderr)
+            return
+        for item in data:
+            if not isinstance(item, dict):
+                continue
+            name = item.get("name")
+            score = item.get("score")
+            if (isinstance(name, str) 
+                    and is_valid_name(name)
+                    and type(score) is int
+                    and score >= 0):
+                self.entries.append(HighscoreEntry(name, score))
+        self.entries.sort(key=lambda e: e.score, reverse=True)
+        del self.entries[MAX_ENTRIES:]
+
+    def is_highscore(self, score: int) -> bool:
+        """Return True if score would enter the table."""
+        if score <= 0:
+            return False
+        if len(self.entries) < MAX_ENTRIES:
+            return True
+        return score > self.entries[-1].score
+
+    def add(self, name: str, score: int) -> bool:
+        """Insert a score, keep the table sorted and at most 10 entries."""
+        if not is_valid_name(name) and not self.is_highscore(score):
+            return False
+        self.entries.append(HighscoreEntry(name, score))
+        self.entries.sort(key=lambda e: e.score, reverse=True)
+        del self.entries[MAX_ENTRIES:]
+        return True
+
+    def save(self) -> bool:
+        """Write the table to the file; return False if it failed."""
+        data = [{"name": e.name, "score": e.score}
+                for e in self.entries]
+        try:
+            os.makedirs(os.path.dirname(self.path) or ".", exist_ok=True)
+            with open(self.path, "w", encoding="utf-8") as f:
+                json.dump(data, f, indent=2)
+        except OSError as e:
+            print(f"Warning: cannot save highscores to {self.path}"
+                  f": {e}", file=sys.stderr)
+            return False
+        return True

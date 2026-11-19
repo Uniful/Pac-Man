@@ -4,6 +4,7 @@ import pygame
 from src.config import ConfigLoader
 from src.menu import Menu
 from src.game import Game
+from src.highscores import HighscoreTable
 
 
 def main() -> None:
@@ -22,12 +23,19 @@ def main() -> None:
 
     pygame.init()
 
-    menu = Menu()
+    menu = Menu(config.highscore_filename)
     while True:
         choice = menu.run()
         if choice == "start":
             game = Game(config)
             game.run()
+            table = HighscoreTable(config.highscore_filename)
+            table.load()
+            if table.is_highscore(game.score):
+                name = menu.ask_name(game.score)
+                if name is not None:
+                    table.add(name, game.score)
+                    table.save()
         elif choice == "highscores":
             if not menu.show_highscores():
                 break
