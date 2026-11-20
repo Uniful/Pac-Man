@@ -6,7 +6,7 @@ from src.renderer import Renderer
 from src.maze import Maze
 
 
-def main():
+def main() -> None:
     pygame.init()
 
     maze = Maze(width=15, height=15)

@@ -51,7 +51,8 @@ class Game:
         # independently of the frame rate
         # Rendering: approximately 60 frames per second
         # Pac-Man movement: approximately 6.7 cells per second
-        self.move_interval: int = self.config.player_move_interval  # milliseconds
+        # move_interval milliseconds
+        self.move_interval: int = self.config.player_move_interval
         self.move_timer: float = 0.0
         self.ghost_timer: float = 0.0
         self.running: bool = True
@@ -227,14 +228,14 @@ class Game:
     def check_collisions(self, player_from: tuple[int, int],
                          ghosts_from: list[tuple[int, int]]) -> bool:
         """Handle every contact between Pac-Man and a ghost.
-        
+
         Args:
             player_from: player's cell before the last step.
             ghosts_from: each ghost'cell before the last step.
-        
+
         Return:
             True if Pac-Man was caught (position was reset)"""
-        
+
         player_now = self.player.x, self.player.y
         for ghost, ghost_from in zip(self.ghosts, ghosts_from):
             if ghost.state == GhostState.EATEN:

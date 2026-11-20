@@ -19,6 +19,8 @@ class HighscoreEntry:
 
 def is_valid_name(name: str) -> bool:
     """Return True if name has 1 to 10 letters, digits or space."""
+    if not name.strip():
+        return False
     check = r"[a-zA-Z0-9 ]{1,10}"
     return bool(re.fullmatch(check, name))
 
@@ -49,7 +51,7 @@ class HighscoreTable:
                   )
             return
         if not isinstance(data, list):
-            print(f"Warning: {self.path} should be a list: {e}",
+            print(f"Warning: {self.path} should be a list.",
                   file=sys.stderr)
             return
         for item in data:
@@ -57,7 +59,7 @@ class HighscoreTable:
                 continue
             name = item.get("name")
             score = item.get("score")
-            if (isinstance(name, str) 
+            if (isinstance(name, str)
                     and is_valid_name(name)
                     and type(score) is int
                     and score >= 0):
@@ -75,7 +77,7 @@ class HighscoreTable:
 
     def add(self, name: str, score: int) -> bool:
         """Insert a score, keep the table sorted and at most 10 entries."""
-        if not is_valid_name(name) and not self.is_highscore(score):
+        if not is_valid_name(name) or not self.is_highscore(score):
             return False
         self.entries.append(HighscoreEntry(name, score))
         self.entries.sort(key=lambda e: e.score, reverse=True)

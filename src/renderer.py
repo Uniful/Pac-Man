@@ -50,7 +50,7 @@ class Renderer:
 
         self.pellet_image: pygame.Surface = pygame.image.load(
             "assets/pellet.png").convert_alpha()
-        
+
         self.super_pellet_image: pygame.Surface = pygame.image.load(
             "assets/super_pellet.png").convert_alpha()
 
@@ -59,7 +59,7 @@ class Renderer:
             image = pygame.image.load(
                 f"assets/ghost_{color}.png").convert_alpha()
             self.ghost_images.append(image)
-        
+
         self.font = pygame.font.Font(None, 28)
 
     # a wall shared by two adjacent cells will be drawn twice
@@ -80,8 +80,8 @@ class Renderer:
         self.screen.blit(image, (x * CELL_SIZE, y * CELL_SIZE))
 
     def draw_pellets(self,
-            regular: set[tuple[int, int]],
-            super_pellets: set[tuple[int, int]]) -> None:
+                     regular: set[tuple[int, int]],
+                     super_pellets: set[tuple[int, int]]) -> None:
         for x, y in regular:
             self.screen.blit(self.pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
         for x, y in super_pellets:
@@ -103,8 +103,8 @@ class Renderer:
             self.screen.blit(image, (ghost.x * CELL_SIZE, ghost.y * CELL_SIZE))
 
     def draw_hud(self, score: int, level: int, lives: int, t: float) -> None:
-        sec = math.ceil(t)  # ceil = ceiling : 74.8 => 75 
-        # text = f"SCORE: {score}    LEVEL: {level}  LIVES: {lives} TIME: {sec}"
+        sec = math.ceil(t)  # ceil = ceiling : 74.8 => 75
+        # text = f"SCORE:{score} LEVEL:{level} LIVES:{lives} TIME: {sec}"
         texts = [  # pygame.font.render() does not support multiline text
             f"SCORE: {score}",  # so list is made and rendering in for loop
             f"LEVEL: {level}",

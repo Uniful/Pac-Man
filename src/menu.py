@@ -3,7 +3,7 @@
 import pygame
 import time
 
-from src.highscores import (HighscoreTable, 
+from src.highscores import (HighscoreTable,
                             MAX_NAME_LENGTH,
                             is_valid_name)
 
@@ -137,16 +137,16 @@ class Menu:
 
     def ask_name(self, score: int) -> str | None:
         """Let the player type a name for a new highscore.
-        
+
         Args:
             score: The score to display.
-        
+
         Returns:
             The name typed, or None if the player pressed ESC.
         """
         name = ""
         while True:
-            self.screen.fill(BLACK) 
+            self.screen.fill(BLACK)
             lines = [
                 ("NEW HIGHSCORE!", self.menu_font, YELLOW, 100),
                 (f"SCORE: {score}", self.menu_font, WHITE, 160),
