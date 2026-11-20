@@ -28,8 +28,9 @@ clean:
 
 fclean: clean
 	@echo "Cleaning up virtual environment"
-	rm -rf .venv
-
+	
+reset-scores:
+	rm -rf data/
 lint:
 	echo "Running flake8..."
 	uv run flake8 . --exclude=.venv
@@ -45,4 +46,4 @@ lint-strict:
 test:
 	uv run pytest
 
-.PHONY: install run debug clean fclean lint lint-strict
+.PHONY: install run debug clean fclean lint lint-strict reset-scores

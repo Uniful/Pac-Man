@@ -24,7 +24,7 @@ from src.maze import Maze
 from src.ghost import Ghost, GhostState
 
 CELL_SIZE = 32
-HUD_HEIGHT = 40 * 4
+HUD_HEIGHT = 40 * 5  # score, level, lives, time, cheats
 
 
 class Renderer:
@@ -102,7 +102,20 @@ class Renderer:
             image = self.ghost_images[ghost.index % len(self.ghost_images)]
             self.screen.blit(image, (ghost.x * CELL_SIZE, ghost.y * CELL_SIZE))
 
-    def draw_hud(self, score: int, level: int, lives: int, t: float) -> None:
+    def draw_hud(self, score: int,
+                 level: int,
+                 lives: int,
+                 t: float,
+                 cheats: list[str] | None = None) -> None:
+        """Draw score, level, lives, time and active cheats.
+
+        Args:
+            score: Current score.
+            level: Current level, counted from 1.
+            lives: Remaining lives.
+            t: Remaining time for the level, in seconds.
+            cheats: Names of the active cheats (hidden when empty).
+        """
         sec = math.ceil(t)  # ceil = ceiling : 74.8 => 75
         # text = f"SCORE:{score} LEVEL:{level} LIVES:{lives} TIME: {sec}"
         texts = [  # pygame.font.render() does not support multiline text
@@ -116,6 +129,10 @@ class Renderer:
             surface = self.font.render(text, True, "white")
             self.screen.blit(surface, (10, y))
             y += 40
+        if cheats:
+            text = "CHEAT: " + " ".join(cheats)
+            surface = self.font.render(text, True, "red")
+            self.screen.blit(surface, (10, y))
 
     # def render(self, game):
     #     ...
