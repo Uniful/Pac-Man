@@ -12,6 +12,7 @@ from src.player import Player
 from src.pellets import Pellets
 from src.ghost import Ghost, GhostState
 from src.pathfinding import distance_map
+from src.cheats import Cheats
 
 
 class Game:
@@ -57,6 +58,9 @@ class Game:
         self.ghost_timer: float = 0.0
         self.running: bool = True
         # self.clock: pygame.time.Clock = pygame.time.Clock()
+
+        # Cheat mode
+        self.cheats: Cheats = Cheats()
 
     def create_ghosts(self) -> list[Ghost]:
         """Place one ghost in each corner of the current maze."""
@@ -129,6 +133,8 @@ class Game:
                     direction = self.get_direction(event.key)
                     if direction is not None:
                         self.player.set_direction(direction)
+                    else:
+                        self.handle_cheat_key(event.key)
             if not self.running:
                 break
             self.update(dt)
@@ -140,7 +146,8 @@ class Game:
             self.renderer.draw_hud(score=self.score,
                                    level=self.level_index + 1,  # idx from 0
                                    lives=self.lives,
-                                   t=self.remaining_time,)
+                                   t=self.remaining_time,
+                                   cheats=self.cheats.labels())
             self.renderer.draw_maze()
             self.renderer.draw_pellets(self.pellets.regular,
                                        self.pellets.super)
@@ -164,6 +171,23 @@ class Game:
         if key == pygame.K_RIGHT:
             return Direction.EAST
         return None
+
+    def handle_cheat_key(self, key: int) -> None:
+        """Apply a cheat for keys 1 to 5 (peer review helpers).
+
+        Args:
+            key: pygame key code of the pressed key.
+        """
+        if key in (pygame.K_1, pygame.K_KP1):
+            self.cheats.toggle_invincible()
+        elif key in (pygame.K_2, pygame.K_KP2):
+            self.cheats.toggle_frozen()
+        elif key in (pygame.K_3, pygame.K_KP3):
+            self.cheats.toggle_fast()
+        elif key in (pygame.K_4, pygame.K_KP4):
+            self.next_level()
+        elif key in (pygame.K_5, pygame.K_KP5):
+            self.lives += 1
 
     def ghost_cells(self) -> list[tuple[int, int]]:
         ghost_pos: list[tuple[int, int]] = []
@@ -197,9 +221,10 @@ class Game:
             self.power_time = max(0.0, self.power_time - dt / 1000)
 
         # Update pacman movement
+        interval = self.cheats.player_interval(self.move_interval)
         self.move_timer += dt
-        while self.move_timer >= self.move_interval:
-            self.move_timer -= self.move_interval
+        while self.move_timer >= interval:
+            self.move_timer -= interval
             player_from = (self.player.x, self.player.y)
             moved = self.player.move(self.maze)
             if self.check_collisions(player_from, self.ghost_cells()):
@@ -214,6 +239,9 @@ class Game:
             ghost.update(dt)
 
         # Ghosts move one cell every ghost_move_interval ms
+        if self.cheats.frozen:
+            self.ghost_timer = 0.0
+            return
         self.ghost_timer += dt
         while self.ghost_timer >= self.config.ghost_move_interval:
             self.ghost_timer -= self.config.ghost_move_interval
@@ -248,6 +276,8 @@ class Game:
             if ghost.state == GhostState.FRIGHTENED:
                 ghost.eaten(self.config.ghost_respawn_delay * 1000)
                 self.score += self.config.points_per_ghost
+            elif self.cheats.invincible:
+                continue
             else:
                 self.player_caught()
                 return True
