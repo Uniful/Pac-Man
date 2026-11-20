@@ -74,4 +74,3 @@ class Maze:
         if not self.has_wall(x2, y2, d2):
             return True
         return False
-

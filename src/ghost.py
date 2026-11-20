@@ -145,7 +145,7 @@ class Ghost:
             self.state = GhostState.NORMAL
             self.state_timer = 0.0
 
-    def eaten(self, delay_ms):
+    def eaten(self, delay_ms: int) -> None:
         """Send the ghost home, where it waits before coming back.
 
         Args:

@@ -15,7 +15,7 @@ class Pellets:
         # Python's built-in: set.difference_update()
         # difference() returns a new set, leaving the original unchanged
         # difference_update() modifies the existing set and returns None
-        # discard() removes an element if present; 
+        # discard() removes an element if present;
         # it does not raise an error if the element is absent
         self.regular.difference_update(self.super)
         self.regular.discard(start)
