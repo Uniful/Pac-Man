@@ -43,11 +43,25 @@ class Ghost:
         self.state_timer = 0.0
 
     def possible_directions(self, maze: Maze) -> list[Direction]:
-        """Return every direction open from the current cell."""
+        """Return every direction open from the current cell.
+
+        Args:
+            maze: The maze the ghost moves in.
+
+        Returns:
+            The directions without a wall.
+        """
         return [d for d in Direction if maze.can_move(self.x, self.y, d)]
 
     def allowed_directions(self, maze: Maze) -> list[Direction]:
-        """Return the open directions without the U-turn, if possible."""
+        """Return the open directions without the U-turn, if possible.
+
+        Args:
+            maze: The maze the ghost moves in.
+
+        Returns:
+            The open directions; the U-turn is kept only in a dead end.
+        """
         possible = self.possible_directions(maze)
         if self.direction is None:
             return possible

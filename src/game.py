@@ -19,7 +19,14 @@ YELLOW = (255, 220, 0)
 
 
 class Game:
+    """One play session: levels, Pac-Man, ghosts, score and timers."""
+
     def __init__(self, config: Config) -> None:
+        """Build the first level and prepare the window and timers.
+
+        Args:
+            config: Validated game configuration.
+        """
         self.config: Config = config
         # Start with the first level
         self.level_index: int = 0
@@ -77,6 +84,13 @@ class Game:
         return list_ghost
 
     def check_pellets(self) -> bool:
+        """Eat the pacgum under Pac-Man and add its points.
+
+        A super pacgum makes the ghost edible.
+
+        Returns:
+            True if the last pacgum of the level was eaten.
+        """
         position = (self.player.x, self.player.y)
         collected = self.pellets.collect(position)
         if collected == "regular":
@@ -88,6 +102,7 @@ class Game:
         return collected is not None and self.pellets.is_empty()
 
     def next_level(self) -> None:
+        """Go to the next level, or end the game with a victory."""
         self.level_index += 1
         if self.level_index >= len(self.config.level):
             self.result = "victory"
@@ -97,6 +112,11 @@ class Game:
         self.start_level()
 
     def start_level(self) -> None:
+        """Build the current level with a random maze.
+
+        Ghosts, pacgums, Pac-Man's position, timers
+        and the level countdown are reset. Score, lives and cheats are kept.
+        """
         level = self.config.level[self.level_index]
         seed = self.rng.randint(0, MAX_SEED)
         # Generate the maze for this level
@@ -125,6 +145,7 @@ class Game:
 
     # Run the game loop
     def run(self) -> None:
+        """Run the game loop until the game ends or the player quits."""
         previous_time = time.monotonic()  # measure elapsed time in seconds
         while self.running:
             current_time = time.monotonic()
@@ -202,6 +223,14 @@ class Game:
         # pygame.quit()
 
     def get_direction(self, key: int) -> Direction | None:
+        """Convert an arrow key to a direction.
+
+        Args:
+            key: pygame key code of the pressed key.
+
+        Returns:
+            The matching direction or None for any other key.
+        """
         if key == pygame.K_UP:
             return Direction.NORTH
         if key == pygame.K_DOWN:
@@ -230,6 +259,7 @@ class Game:
             self.lives += 1
 
     def ghost_cells(self) -> list[tuple[int, int]]:
+        """Return the current cell of every ghost."""
         ghost_pos: list[tuple[int, int]] = []
         """Return the current cell of every ghost."""
         for ghost in self.ghosts:
@@ -237,16 +267,14 @@ class Game:
         return ghost_pos
 
     def update(self, dt: float) -> None:
+        """Advance the game by dt milliseconds.
 
-        # print(f"dt: {dt:.2f} ms")
-        # print(f"Time before: {self.remaining_time:.2f} s")
-        # self.remaining_time -= dt / 1000
-        # print(f"Time after: {self.remaining_time:.2f} s")
-        # if self.remaining_time <= 0:
-        #     print("TIME OUT!")
-        #     self.remaining_time = 0
-        #     self.running = False
-        #     return
+        Updates the level timer, moves Pac-Man
+        and the ghosts at their own pace.
+
+        Args:
+            dt: Time elapsed since the last frame, in milliseconds.
+        """
 
         # Update level countdown (dt is in milliseconds)
         self.remaining_time -= dt / 1000
@@ -300,10 +328,10 @@ class Game:
 
         Args:
             player_from: player's cell before the last step.
-            ghosts_from: each ghost'cell before the last step.
+            ghosts_from: each ghost' cell before the last step.
 
-        Return:
-            True if Pac-Man was caught (position was reset)"""
+        Returns:
+            True if Pac-Man was caught (position was reset)."""
 
         player_now = self.player.x, self.player.y
         for ghost, ghost_from in zip(self.ghosts, ghosts_from):
@@ -325,6 +353,7 @@ class Game:
         return False
 
     def player_caught(self) -> None:
+        """Remove a life then restart the positions or end the game."""
         self.lives -= 1
         self.power_time = 0.0
         if self.lives <= 0:
@@ -337,6 +366,7 @@ class Game:
         self.ghost_timer = 0.0
 
     def activate_power_mode(self) -> None:
+        """Make every ghost edible for edible_duration_seconds."""
         self.power_time = float(self.config.edible_duration)
         for ghost in self.ghosts:
             ghost.frighten(self.config.edible_duration * 1000)

@@ -1,7 +1,4 @@
-# renderer.py
-
-"""
-The Renderer displays the maze, player, pellets, ghosts, and HUD.
+"""The Renderer displays the maze, player, pellets, ghosts, and HUD.
 It reads the game state but does not modify it.
 
 All sprites are loaded once during initialization.
@@ -28,7 +25,14 @@ HUD_HEIGHT = 40 * 5  # score, level, lives, time, cheats
 
 
 class Renderer:
+    """Window and sprites used to draw one level."""
+
     def __init__(self, maze: Maze) -> None:
+        """Open a window sized for the maze and load every sprite.
+
+        Args:
+            maze: The maze of the current level.
+        """
         self.maze = maze
         self.screen = pygame.display.set_mode((
             maze.width * CELL_SIZE,
@@ -65,8 +69,12 @@ class Renderer:
 
         self.font = pygame.font.Font(None, 28)
 
-    # a wall shared by two adjacent cells will be drawn twice
     def draw_maze(self) -> None:
+        """Draw the wall sprite of every cell.
+
+        A wall shared by two adjacent cells is drawn twice,
+        on each side.
+        """
         for y in range(self.maze.height):
             for x in range(self.maze.width):
                 walls = self.maze.grid[y][x]
@@ -76,6 +84,13 @@ class Renderer:
                 )
 
     def draw_player(self, x: int, y: int, direction: Direction | None) -> None:
+        """Draw Pac-Man facing its direction.
+
+        Args:
+            x: Column of Pac-Man,
+            y: Row of Pac-Man.
+            direction: Current direction or None
+                (drawn facing north)."""
         if direction is None:
             direction = Direction.NORTH  # default direction if none provided
         image = self.pacman_images[direction]
@@ -85,6 +100,12 @@ class Renderer:
     def draw_pellets(self,
                      regular: set[tuple[int, int]],
                      super_pellets: set[tuple[int, int]]) -> None:
+        """Draw the remaining pacgums and super pacgums.
+
+        Args:
+            regular: Cells with a regular pacgum.
+            super_pellets: Cells with a super pacgum.
+        """
         for x, y in regular:
             self.screen.blit(self.pellet_image, (x * CELL_SIZE, y * CELL_SIZE))
         for x, y in super_pellets:

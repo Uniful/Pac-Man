@@ -1,11 +1,18 @@
-# pellets.py
+"""Pacgums and super-pacgums of one level."""
 
 from src.maze import Maze
 from src.direction import Direction
 
 
 class Pellets:
+    """Regular and super-pacgums still on the board."""
     def __init__(self, maze: Maze, start: tuple[int, int]) -> None:
+        """Place pacgums on every open cell and super pacgums in corners.
+
+        Args:
+            maze: The maze of the current level.
+            start: Pac-man's start cell, left without a pacgum.
+        """
         self.maze = maze
 
         self.regular: set[tuple[int, int]] = self.create_regular()
@@ -22,7 +29,13 @@ class Pellets:
 
     # place pellets in cells that have at least one direction
     # in which Pac-Man can move (not enclosed by walls)
+
     def create_regular(self) -> set[tuple[int, int]]:
+        """Return every cell Pac-Man can leave (not enclosed by walls).
+
+        Returns:
+            The cells that get a regular pacgum.
+        """
         pellets = set()
         for y in range(self.maze.height):
             for x in range(self.maze.width):
@@ -34,7 +47,11 @@ class Pellets:
         return pellets
 
     def create_super(self) -> set[tuple[int, int]]:
-        # Four target positions near the corners
+        """Return the four corner cells, which get a super pacgum.
+
+        Returns:
+            The cells that get a super pacgum.
+        """
         corners = [
             (0, 0),                                         # Top-left
             (self.maze.width - 1, 0),                       # Top-right
@@ -44,6 +61,14 @@ class Pellets:
         return set(corners)
 
     def collect(self, position: tuple[int, int]) -> str | None:
+        """Remove the pacgum on position, if there is one.
+
+        Args:
+            position: Cell where Pac-Man stands.
+
+        Returns:
+            "super", "regular", or None if the cell was empty.
+        """
         if position in self.super:
             self.super.remove(position)
             return "super"
@@ -53,5 +78,5 @@ class Pellets:
         return None
 
     def is_empty(self) -> bool:
-        # True if both sets are empty, False otherwise
+        """Return True when no pacgum is left."""
         return not self.regular and not self.super
