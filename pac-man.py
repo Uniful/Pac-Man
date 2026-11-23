@@ -34,16 +34,17 @@ def main() -> None:
                 break
             if game.result == "menu":
                 continue
-            if not menu.show_result(game.result, game.score):
+            # Display result and optionally collect the player's name
+            keep_running, name = menu.show_result(game.result, game.score)
+            if not keep_running:
                 break
-
-            table = HighscoreTable(config.highscore_filename)
-            table.load()
-            if table.is_highscore(game.score):
-                name = menu.ask_name(game.score)
-                if name is not None:
-                    table.add(name, game.score)
+            # Save qualifying highscore
+            if name is not None:
+                table = HighscoreTable(config.highscore_filename)
+                table.load()
+                if table.add(name, game.score):
                     table.save()
+
         elif choice == "highscores":
             if not menu.show_highscores():
                 break
