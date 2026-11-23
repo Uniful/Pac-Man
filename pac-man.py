@@ -29,6 +29,14 @@ def main() -> None:
         if choice == "start":
             game = Game(config)
             game.run()
+
+            if game.result == "quit":
+                break
+            if game.result == "menu":
+                continue
+            if not menu.show_result(game.result, game.score):
+                break
+
             table = HighscoreTable(config.highscore_filename)
             table.load()
             if table.is_highscore(game.score):

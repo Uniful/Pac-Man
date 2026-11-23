@@ -213,3 +213,47 @@ class Menu:
                         and (event.unicode.isalnum() or event.unicode == " ")):
                     name += event.unicode
             time.sleep(0.03)
+
+    def show_result(self, result: str, score: int) -> bool:
+        """Show the game result and final score."""
+        self.screen = pygame.display.set_mode((MENU_WIDTH, MENU_HEIGHT))
+        self.screen.fill(BLACK)
+
+        titles = {
+            "game_over": "GAME OVER",
+            "victory": "YOU WIN!",
+            "timeout": "TIME IS UP!",
+        }
+
+        title = self.title_font.render(
+            titles.get(result, "GAME OVER"), True, YELLOW)
+        self.screen.blit(title, (80, 80))
+
+        score_text = self.menu_font.render(
+            f"FINAL SCORE: {score}", True, WHITE)
+        self.screen.blit(score_text, (80, 200))
+
+        # check if qualified for leadboard top 10
+        table = HighscoreTable(self.highscore_path)
+        table.load()
+        if not table.is_highscore(score):
+            message = self.small_font.render(
+                "You did not reach the Top 10.", True, WHITE)
+            self.screen.blit(message, (80, 280))
+
+        hint = self.small_font.render(
+            "ENTER - Continue", True, YELLOW)
+        self.screen.blit(hint, (80, 435))
+
+        pygame.display.flip()
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False
+
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_RETURN:
+                        return True
+
+            time.sleep(0.03)

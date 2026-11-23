@@ -61,7 +61,7 @@ class Game:
         self.ghost_timer: float = 0.0
         self.running: bool = True
         self.paused: bool = False
-        # self.clock: pygame.time.Clock = pygame.time.Clock()
+        self.result: str = "quit"
 
         # Cheat mode
         self.cheats: Cheats = Cheats()
@@ -90,6 +90,7 @@ class Game:
     def next_level(self) -> None:
         self.level_index += 1
         if self.level_index >= len(self.config.level):
+            self.result = "victory"
             self.running = False
             # display a victory screen instead of closing the game  !! TO DO
             return
@@ -132,6 +133,7 @@ class Game:
             # Process keyboard and window events:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    self.result = "quit"
                     self.running = False
                 elif event.type == pygame.KEYDOWN:
                     # Pause usins space key:
@@ -144,7 +146,7 @@ class Game:
                     if self.paused:
                         if event.key == pygame.K_ESCAPE:
                             self.running = False
-                            # self.result = "menu"
+                            self.result = "menu"
                         continue
                     # arrows keys and cheat keys:
                     direction = self.get_direction(event.key)
@@ -162,7 +164,7 @@ class Game:
                     "SPACE -",
                     " to resume.",
                     "ESC -",
-                    " quit game",
+                    " main menu",
                 ]
                 start_x = (self.maze.width - 5) // 2 * 32 + 32
                 start_y = (self.maze.height - 5) // 2 * 32
@@ -250,6 +252,7 @@ class Game:
         self.remaining_time -= dt / 1000
         if self.remaining_time <= 0:
             self.remaining_time = 0
+            self.result = "timeout"
             self.running = False  # temporary !!! later to handle timeout
             return
 
@@ -325,6 +328,7 @@ class Game:
         self.lives -= 1
         self.power_time = 0.0
         if self.lives <= 0:
+            self.result = "game_over"
             self.running = False
             return
         self.player.reset(self.start_x, self.start_y)
