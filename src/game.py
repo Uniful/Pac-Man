@@ -14,6 +14,9 @@ from src.ghost import Ghost, GhostState
 from src.pathfinding import distance_map
 from src.cheats import Cheats
 
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+YELLOW = (255, 220, 0)
 
 class Game:
     def __init__(self, config: Config) -> None:
@@ -57,6 +60,7 @@ class Game:
         self.move_timer: float = 0.0
         self.ghost_timer: float = 0.0
         self.running: bool = True
+        self.paused: bool = False
         # self.clock: pygame.time.Clock = pygame.time.Clock()
 
         # Cheat mode
@@ -130,6 +134,19 @@ class Game:
                 if event.type == pygame.QUIT:
                     self.running = False
                 elif event.type == pygame.KEYDOWN:
+                    # Pause usins space key:
+                    # toggles the Boolean: flips true/false to opposite
+                    # False → True (pause), True → False (resume)
+                    if event.key == pygame.K_SPACE:
+                        self.paused = not self.paused
+                        continue
+                    # if paused, skip other events, only ESC and space possible
+                    if self.paused:
+                        if event.key == pygame.K_ESCAPE:
+                            self.running = False
+                            # self.result = "menu"
+                        continue
+                    # arrows keys and cheat keys:
                     direction = self.get_direction(event.key)
                     if direction is not None:
                         self.player.set_direction(direction)
@@ -137,6 +154,27 @@ class Game:
                         self.handle_cheat_key(event.key)
             if not self.running:
                 break
+            # when paused:
+            if self.paused:
+                self.renderer.draw_pause()
+                paused_text = [
+                    "! PAUSED !",
+                    "SPACE -",
+                    " to resume.",
+                    "ESC -",
+                    " quit game",
+                ]
+                start_x = (self.maze.width - 5) // 2 * 32 + 32
+                start_y = (self.maze.height - 5) // 2 * 32
+                y = start_y + 20
+                for line in paused_text:
+                    surface = self.renderer.font.render(line, True, YELLOW)
+                    self.renderer.screen.blit(surface, (start_x, y))
+                    y += 25
+                pygame.display.flip()
+                time.sleep(0.03)
+                continue  # loop starts another iteration without update(dt)
+            # regular update situation
             self.update(dt)
             if not self.running:
                 break

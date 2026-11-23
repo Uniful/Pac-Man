@@ -146,6 +146,7 @@ class Menu:
             "Super pellets make ghosts edible.",
             "Eat edible ghosts for extra points.",
             "Complete all levels to win!",
+            "Press SPACE to pause.",
             "",
             "CHEAT MODE:",
             "1 - Invincibility",
