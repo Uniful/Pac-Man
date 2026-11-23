@@ -1,4 +1,4 @@
-# menu.py
+"""Main menu, highscores, instructions and end-of-game screens."""
 
 import pygame
 import time
@@ -15,9 +15,14 @@ YELLOW = (255, 220, 0)
 
 
 class Menu:
-    """Display the main menu and return the selected action."""
+    """Main menu, highscores, instructions and end-of-game screens."""
 
     def __init__(self, highscore_path: str) -> None:
+        """Open the menu window and load fonts and the title image.
+
+        Args:
+            highscore_path: Highscore file, from the config.
+        """
         self.highscore_path = highscore_path
         self.screen = pygame.display.set_mode((MENU_WIDTH, MENU_HEIGHT))
         pygame.display.set_caption("Pac-Man")
@@ -68,8 +73,12 @@ class Menu:
         pygame.display.flip()
 
     def run(self) -> str:
-        """Handle menu events and return the selected action."""
+        """Show the menu until an option is chosen.
 
+        Returns:
+            The action of the chosen option: "start", "highscores",
+            "instructions" or "exit".
+        """
         # Restore menu window dimensions after gameplay
         self.screen = pygame.display.set_mode(
             (MENU_WIDTH, MENU_HEIGHT)
@@ -94,7 +103,11 @@ class Menu:
             time.sleep(0.03)
 
     def show_highscores(self) -> bool:
-        """Display the top 10 scores until ESC is pressed."""
+        """Display the top 10 scores until ESC is pressed.
+
+        Returns:
+            True to go back to the menu, False if the window was closed.
+        """
         table = HighscoreTable(self.highscore_path)
         table.load()
         scores = table.entries
@@ -132,7 +145,11 @@ class Menu:
             time.sleep(0.03)
 
     def show_instructions(self) -> bool:
-        """Display game instructions until ESC is pressed."""
+        """Display controls and rules until ESC is pressed.
+
+        Returns:
+            True to go back to the menu, False if the window was closed.
+        """
         self.screen.fill(BLACK)
 
         title = self.menu_font.render("INSTRUCTIONS", True, YELLOW)
@@ -176,8 +193,16 @@ class Menu:
             time.sleep(0.03)
 
     def show_result(self, result: str, score: int) -> tuple[bool, str | None]:
-        """Display game result and optionally ask for a highscore name."""
+        """Show the end-of-game screen and ask a name for a highscore.
 
+        Args:
+            result: Why the game ended: "game_over", "victory" or "timeout".
+            score: Final score.
+
+        Returns:
+            (keep_running, name): keep_running is False if the window was
+            closed; name is the highscore name, or None if none was saved.
+        """
         self.screen = pygame.display.set_mode((MENU_WIDTH, MENU_HEIGHT))
 
         # Check whether the score qualifies

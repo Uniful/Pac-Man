@@ -1,4 +1,4 @@
-"""Highscores: the 10 best scores, saved un a JSON file."""
+"""Highscores: the 10 best scores, saved in a JSON file."""
 
 import json
 import os
@@ -31,7 +31,14 @@ class HighscoreTable:
 
     @staticmethod
     def is_valid_name(name: str) -> bool:
-        """Return True if name has 1 to 10 letters, digits or space."""
+        """Return True if name has 1 to 10 letters, digits or spaces.
+
+        Args:
+            name: Name typed by the player.
+
+        Returns:
+            True if the name can be saved.
+        """
         if not name.strip():
             return False
         check = r"[a-zA-Z0-9 ]{1,10}"
@@ -68,7 +75,15 @@ class HighscoreTable:
         del self.entries[MAX_ENTRIES:]
 
     def is_highscore(self, score: int) -> bool:
-        """Return True if score would enter the table."""
+        """Return True if score would enter the table.
+
+        Args:
+            score: Final score of a game.
+
+        Returns:
+            True if the score is positive and beats the 10th score
+            (or the table is not full).
+        """
         if score <= 0:
             return False
         if len(self.entries) < MAX_ENTRIES:
@@ -76,7 +91,15 @@ class HighscoreTable:
         return score > self.entries[-1].score
 
     def add(self, name: str, score: int) -> bool:
-        """Insert a score, keep the table sorted and at most 10 entries."""
+        """Insert a score, keep the table sorted and at most 10 entries.
+
+        Args:
+            name: Player's name.
+            score: Score to insert.
+
+        Returns:
+            True if the score was added.
+        """
         if not self.is_valid_name(name) or not self.is_highscore(score):
             return False
         self.entries.append(HighscoreEntry(name, score))
@@ -85,7 +108,11 @@ class HighscoreTable:
         return True
 
     def save(self) -> bool:
-        """Write the table to the file; return False if it failed."""
+        """Write the table to the file.
+
+        Returns:
+            True if the file was written, False if it failed.
+        """
         data = [{"name": e.name, "score": e.score}
                 for e in self.entries]
         try:

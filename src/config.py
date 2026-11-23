@@ -1,3 +1,5 @@
+"""Load and validate the game configuration (JSON with comments)."""
+
 import sys
 import json
 from dataclasses import dataclass, field

@@ -1,4 +1,4 @@
-# direction.py
+"""The four directions, with their wall bit and their movement."""
 
 from enum import IntEnum
 
@@ -22,7 +22,15 @@ class Direction(IntEnum):
         return _OPPOSITE[self]
 
     def next_cell(self, x: int, y: int) -> tuple[int, int]:
-        """Return the cell reached from (x, y) in this direction."""
+        """Return the cell reached from (x, y) in this direction.
+
+        Args:
+            x: Starting column.
+            y: Starting row.
+
+        Returns:
+            The (x, y) of the next cell (it may be outside the maze).
+        """
         dx, dy = self.delta
         return x + dx, y + dy
 
