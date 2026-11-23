@@ -109,9 +109,9 @@ class Menu:
         # Display scores
         y = 110
         for index, entry in enumerate(scores, start=1):
-            rank = self.small_font.render(f"{index}.", True, WHITE)
-            name = self.small_font.render(entry["name"], True, WHITE)
-            score = self.small_font.render(str(entry["score"]), True, WHITE)
+            rank = self.small_font.render(f"{index:2}.", True, WHITE)
+            name = self.small_font.render(f"{entry.name}", True, WHITE)
+            score = self.small_font.render(f"{entry.score:<12}", True, WHITE)
             self.screen.blit(rank, (80, y))
             self.screen.blit(name, (120, y))
             self.screen.blit(score, (250, y))
