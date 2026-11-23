@@ -5,7 +5,6 @@ import random
 from src.direction import Direction
 from src.ghost import Ghost, GhostState
 from src.maze import Maze
-from src.pathfinding import distance_map
 
 
 def make_ghost(seed: int = 1) -> tuple[Maze, Ghost]:
@@ -78,7 +77,7 @@ def test_reset() -> None:
 def test_chase_gets_closer() -> None:
     """A chasing ghost gets one step closer to a still player each move."""
     maze, ghost = make_ghost()
-    distances = distance_map(maze, (7, 5))
+    distances = Maze.distance_map(maze, (7, 5))
     previous = distances[(ghost.x, ghost.y)]
     while previous > 0:
         ghost.move(maze, distances)
@@ -109,7 +108,7 @@ def test_eaten_ghost_is_not_frightened() -> None:
 def test_frightened_ghost_runs_away() -> None:
     """A frightened ghost never gets closer to the player."""
     maze, ghost = make_ghost()
-    distances = distance_map(maze, (7, 5))
+    distances = Maze.distance_map(maze, (7, 5))
     ghost.frighten(7000)
     previous = distances[(ghost.x, ghost.y)]
     for _ in range(5):

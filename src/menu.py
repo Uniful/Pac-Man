@@ -4,8 +4,7 @@ import pygame
 import time
 
 from src.highscores import (HighscoreTable,
-                            MAX_NAME_LENGTH,
-                            is_valid_name)
+                            MAX_NAME_LENGTH)
 
 MENU_WIDTH = 640
 MENU_HEIGHT = 480
@@ -176,44 +175,6 @@ class Menu:
 
             time.sleep(0.03)
 
-    def ask_name(self, score: int) -> str | None:
-        """Let the player type a name for a new highscore.
-
-        Args:
-            score: The score to display.
-
-        Returns:
-            The name typed, or None if the player pressed ESC.
-        """
-        name = ""
-        while True:
-            self.screen.fill(BLACK)
-            lines = [
-                ("NEW HIGHSCORE!", self.menu_font, YELLOW, 100),
-                (f"SCORE: {score}", self.menu_font, WHITE, 160),
-                (f"NAME: {name}_", self.menu_font, WHITE, 240),
-                ("ENTER: Confirm   ESC: Skip", self.small_font, WHITE, 435),
-            ]
-            for text, font, color, y in lines:
-                self.screen.blit(font.render(text, True, color), (80, y))
-            pygame.display.flip()
-
-            for event in pygame.event.get():
-                if event.type == pygame.QUIT:
-                    return None
-                if event.type != pygame.KEYDOWN:
-                    continue
-                if event.key == pygame.K_ESCAPE:
-                    return None
-                if event.key == pygame.K_RETURN and is_valid_name(name):
-                    return name
-                if event.key == pygame.K_BACKSPACE:
-                    name = name[:-1]
-                elif (len(name) < MAX_NAME_LENGTH
-                        and (event.unicode.isalnum() or event.unicode == " ")):
-                    name += event.unicode
-            time.sleep(0.03)
-
     def show_result(self, result: str, score: int) -> tuple[bool, str | None]:
         """Display game result and optionally ask for a highscore name."""
 
@@ -280,16 +241,16 @@ class Menu:
                 if event.key == pygame.K_RETURN:
                     if not is_highscore:
                         return True, None
-                    if is_valid_name(name):
+                    if HighscoreTable.is_valid_name(name):
                         return True, name
 
                 if is_highscore:
                     if event.key == pygame.K_BACKSPACE:
                         name = name[:-1]
                     elif (len(name) < MAX_NAME_LENGTH
-                        and event.unicode.isascii()
-                        and (event.unicode.isalnum()
-                            or event.unicode == " ")):
+                            and event.unicode.isascii()
+                            and (event.unicode.isalnum()
+                                 or event.unicode == " ")):
                         name += event.unicode
 
             time.sleep(0.03)

@@ -11,12 +11,12 @@ from src.renderer import Renderer
 from src.player import Player
 from src.pellets import Pellets
 from src.ghost import Ghost, GhostState
-from src.pathfinding import distance_map
 from src.cheats import Cheats
 
 BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 YELLOW = (255, 220, 0)
+
 
 class Game:
     def __init__(self, config: Config) -> None:
@@ -288,7 +288,7 @@ class Game:
             self.ghost_timer -= self.config.ghost_move_interval
             ghost_from = self.ghost_cells()
             target = (self.player.x, self.player.y)
-            distances = distance_map(self.maze, target)
+            distances = self.maze.distance_map(target)
             for ghost in self.ghosts:
                 ghost.move(self.maze, distances)
             if self.check_collisions(target, ghost_from):

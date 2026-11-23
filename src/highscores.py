@@ -17,14 +17,6 @@ class HighscoreEntry:
     score: int
 
 
-def is_valid_name(name: str) -> bool:
-    """Return True if name has 1 to 10 letters, digits or space."""
-    if not name.strip():
-        return False
-    check = r"[a-zA-Z0-9 ]{1,10}"
-    return bool(re.fullmatch(check, name))
-
-
 class HighscoreTable:
     """Load, update and save th best scores."""
 
@@ -36,6 +28,14 @@ class HighscoreTable:
         """
         self.path = path
         self.entries: list[HighscoreEntry] = []
+
+    @staticmethod
+    def is_valid_name(name: str) -> bool:
+        """Return True if name has 1 to 10 letters, digits or space."""
+        if not name.strip():
+            return False
+        check = r"[a-zA-Z0-9 ]{1,10}"
+        return bool(re.fullmatch(check, name))
 
     def load(self) -> None:
         """Read the file and keep only the valid entries, best first."""
@@ -60,7 +60,7 @@ class HighscoreTable:
             name = item.get("name")
             score = item.get("score")
             if (isinstance(name, str)
-                    and is_valid_name(name)
+                    and self.is_valid_name(name)
                     and type(score) is int
                     and score >= 0):
                 self.entries.append(HighscoreEntry(name, score))
@@ -77,7 +77,7 @@ class HighscoreTable:
 
     def add(self, name: str, score: int) -> bool:
         """Insert a score, keep the table sorted and at most 10 entries."""
-        if not is_valid_name(name) or not self.is_highscore(score):
+        if not self.is_valid_name(name) or not self.is_highscore(score):
             return False
         self.entries.append(HighscoreEntry(name, score))
         self.entries.sort(key=lambda e: e.score, reverse=True)

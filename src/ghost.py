@@ -5,8 +5,7 @@ import random
 from enum import Enum
 
 from src.direction import Direction
-from src.maze import Maze
-from src.pathfinding import Cell
+from src.maze import Maze, Cell
 
 FAR = 10**9
 WANDER_CHANCE = (0.0, 0.2, 0.4, 0.6)

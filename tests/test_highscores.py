@@ -10,7 +10,6 @@ from src.highscores import (
     MAX_ENTRIES,
     HighscoreEntry,
     HighscoreTable,
-    is_valid_name,
 )
 
 
@@ -64,14 +63,14 @@ def full_table(tmp_path: Path) -> HighscoreTable:
 @pytest.mark.parametrize("name", ["Mickael", "Jana 42", "A", "abcdefghij"])
 def test_valid_names(name: str) -> None:
     """Letters, digits and spaces, 1 to 10 characters, are accepted."""
-    assert is_valid_name(name)
+    assert HighscoreTable.is_valid_name(name)
 
 
 @pytest.mark.parametrize("name", ["", "   ", "abcdefghijk", "Mick@el",
                                   "a-b", "é"])
 def test_invalid_names(name: str) -> None:
     """Empty, blank, too long or special names are refused."""
-    assert not is_valid_name(name)
+    assert not HighscoreTable.is_valid_name(name)
 
 
 # ---------- load ----------

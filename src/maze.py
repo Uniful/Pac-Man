@@ -7,6 +7,9 @@
 
 from mazegenerator import MazeGenerator
 from src.direction import Direction
+from collections import deque
+
+Cell = tuple[int, int]
 
 
 class Maze:
@@ -23,6 +26,28 @@ class Maze:
         self.grid: list[list[int]] = self.generator.maze
         self.width: int = width  # n of columns
         self.height: int = height  # n of rows
+
+    def distance_map(self, target: Cell) -> dict[Cell, int]:
+        """Return, for every cell reachable from target, its distance to it.
+
+        Args:
+            maze: The maze to explore.
+            target: The cell to measure distances to (usually the player)
+        Returns:
+            A dictionary {cell: number of steps to reach target}
+        """
+        distances: dict[Cell, int] = {target: 0}
+        queue: deque[Cell] = deque([target])
+        while queue:
+            x, y = queue.popleft()
+            for direction in Direction:
+                if not self.can_move(x, y, direction):
+                    continue
+                new_cell = direction.next_cell(x, y)
+                if new_cell not in distances:
+                    distances[new_cell] = distances[x, y] + 1
+                    queue.append(new_cell)
+        return distances
 
     def has_wall(self, x: int, y: int, wall: Direction) -> bool:
         """
