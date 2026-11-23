@@ -108,18 +108,17 @@ class Menu:
 
         # Display scores
         y = 110
-
         for index, entry in enumerate(scores, start=1):
-            text = f"{index:2}. {entry.name:<12} {entry.score}"
-
-            surface = self.small_font.render(text, True, WHITE)
-            self.screen.blit(surface, (80, y))
+            rank = self.small_font.render(f"{index}.", True, WHITE)
+            name = self.small_font.render(entry["name"], True, WHITE)
+            score = self.small_font.render(str(entry["score"]), True, WHITE)
+            self.screen.blit(rank, (80, y))
+            self.screen.blit(name, (120, y))
+            self.screen.blit(score, (250, y))
             y += 30
 
         # Instructions
-        hint = self.small_font.render(
-            "ESC - Back to menu", True, YELLOW
-        )
+        hint = self.small_font.render("ESC - Back to menu", True, YELLOW)
         self.screen.blit(hint, (80, 445))
 
         pygame.display.flip()
@@ -128,11 +127,9 @@ class Menu:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return False
-
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         return True
-
             time.sleep(0.03)
 
     def ask_name(self, score: int) -> str | None:
