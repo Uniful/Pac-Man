@@ -132,6 +132,49 @@ class Menu:
                         return True
             time.sleep(0.03)
 
+    def show_instructions(self) -> bool:
+        """Display game instructions until ESC is pressed."""
+        self.screen.fill(BLACK)
+
+        title = self.menu_font.render("INSTRUCTIONS", True, YELLOW)
+        self.screen.blit(title, (80, 25))
+
+        instructions = [
+            "ARROW KEYS - Move Pac-Man",
+            "Eat all pellets to complete a level.",
+            "Avoid ghosts or lose a life.",
+            "Super pellets make ghosts edible.",
+            "Eat edible ghosts for extra points.",
+            "Complete all levels to win!",
+            "",
+            "CHEAT MODE:",
+            "1 - Invincibility",
+            "2 - Freeze ghosts",
+            "3 - Double speed",
+            "4 - Skip level",
+            "5 - Extra life",
+        ]
+        y = 85
+        for line in instructions:
+            surface = self.small_font.render(line, True, WHITE)
+            self.screen.blit(surface, (80, y))
+            y += 25
+
+        hint = self.small_font.render("ESC - Back to menu", True, YELLOW)
+        self.screen.blit(hint, (80, 445))
+
+        pygame.display.flip()
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        return True
+
+            time.sleep(0.03)
+
     def ask_name(self, score: int) -> str | None:
         """Let the player type a name for a new highscore.
 

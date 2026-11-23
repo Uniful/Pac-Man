@@ -40,8 +40,8 @@ def main() -> None:
             if not menu.show_highscores():
                 break
         elif choice == "instructions":
-            # Display instructions
-            pass
+            if not menu.show_instructions():
+                break
         elif choice == "exit":
             break
 
