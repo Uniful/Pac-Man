@@ -14,6 +14,9 @@ from src.ghost import Ghost, GhostState
 from src.pathfinding import distance_map
 from src.cheats import Cheats
 
+BLACK = (0, 0, 0)
+WHITE = (255, 255, 255)
+YELLOW = (255, 220, 0)
 
 class Game:
     def __init__(self, config: Config) -> None:
@@ -57,7 +60,8 @@ class Game:
         self.move_timer: float = 0.0
         self.ghost_timer: float = 0.0
         self.running: bool = True
-        # self.clock: pygame.time.Clock = pygame.time.Clock()
+        self.paused: bool = False
+        self.result: str = "quit"
 
         # Cheat mode
         self.cheats: Cheats = Cheats()
@@ -86,6 +90,7 @@ class Game:
     def next_level(self) -> None:
         self.level_index += 1
         if self.level_index >= len(self.config.level):
+            self.result = "victory"
             self.running = False
             # display a victory screen instead of closing the game  !! TO DO
             return
@@ -128,8 +133,22 @@ class Game:
             # Process keyboard and window events:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
+                    self.result = "quit"
                     self.running = False
                 elif event.type == pygame.KEYDOWN:
+                    # Pause usins space key:
+                    # toggles the Boolean: flips true/false to opposite
+                    # False → True (pause), True → False (resume)
+                    if event.key == pygame.K_SPACE:
+                        self.paused = not self.paused
+                        continue
+                    # if paused, skip other events, only ESC and space possible
+                    if self.paused:
+                        if event.key == pygame.K_ESCAPE:
+                            self.running = False
+                            self.result = "menu"
+                        continue
+                    # arrows keys and cheat keys:
                     direction = self.get_direction(event.key)
                     if direction is not None:
                         self.player.set_direction(direction)
@@ -137,6 +156,27 @@ class Game:
                         self.handle_cheat_key(event.key)
             if not self.running:
                 break
+            # when paused:
+            if self.paused:
+                self.renderer.draw_pause()
+                paused_text = [
+                    "! PAUSED !",
+                    "SPACE -",
+                    " to resume.",
+                    "ESC -",
+                    " main menu",
+                ]
+                start_x = (self.maze.width - 5) // 2 * 32 + 32
+                start_y = (self.maze.height - 5) // 2 * 32
+                y = start_y + 20
+                for line in paused_text:
+                    surface = self.renderer.font.render(line, True, YELLOW)
+                    self.renderer.screen.blit(surface, (start_x, y))
+                    y += 25
+                pygame.display.flip()
+                time.sleep(0.03)
+                continue  # loop starts another iteration without update(dt)
+            # regular update situation
             self.update(dt)
             if not self.running:
                 break
@@ -212,6 +252,7 @@ class Game:
         self.remaining_time -= dt / 1000
         if self.remaining_time <= 0:
             self.remaining_time = 0
+            self.result = "timeout"
             self.running = False  # temporary !!! later to handle timeout
             return
 
@@ -287,6 +328,7 @@ class Game:
         self.lives -= 1
         self.power_time = 0.0
         if self.lives <= 0:
+            self.result = "game_over"
             self.running = False
             return
         self.player.reset(self.start_x, self.start_y)

@@ -59,6 +59,9 @@ class Renderer:
             image = pygame.image.load(
                 f"assets/ghost_{color}.png").convert_alpha()
             self.ghost_images.append(image)
+        
+        self.fill_image: pygame.Surface = pygame.image.load(
+            "assets/fill.png").convert_alpha()
 
         self.font = pygame.font.Font(None, 28)
 
@@ -134,5 +137,14 @@ class Renderer:
             surface = self.font.render(text, True, "red")
             self.screen.blit(surface, (10, y))
 
-    # def render(self, game):
-    #     ...
+    def draw_pause(self):
+        """Draw the pause background in the center of the maze."""
+        start_x = (self.maze.width - 5) // 2 * CELL_SIZE
+        start_y = (self.maze.height - 5) // 2 * CELL_SIZE
+        for y in range(5):
+            for x in range(5):
+                self.screen.blit(
+                    self.fill_image,
+                    (start_x + x * CELL_SIZE,
+                    start_y + y * CELL_SIZE)
+                )

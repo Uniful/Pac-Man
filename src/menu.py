@@ -108,18 +108,17 @@ class Menu:
 
         # Display scores
         y = 110
-
         for index, entry in enumerate(scores, start=1):
-            text = f"{index:2}. {entry.name:<12} {entry.score}"
-
-            surface = self.small_font.render(text, True, WHITE)
-            self.screen.blit(surface, (80, y))
+            rank = self.small_font.render(f"{index:2}.", True, WHITE)
+            name = self.small_font.render(f"{entry.name}", True, WHITE)
+            score = self.small_font.render(f"{entry.score:<12}", True, WHITE)
+            self.screen.blit(rank, (80, y))
+            self.screen.blit(name, (120, y))
+            self.screen.blit(score, (250, y))
             y += 30
 
         # Instructions
-        hint = self.small_font.render(
-            "ESC - Back to menu", True, YELLOW
-        )
+        hint = self.small_font.render("ESC - Back to menu", True, YELLOW)
         self.screen.blit(hint, (80, 445))
 
         pygame.display.flip()
@@ -128,7 +127,49 @@ class Menu:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     return False
+                if event.type == pygame.KEYDOWN:
+                    if event.key == pygame.K_ESCAPE:
+                        return True
+            time.sleep(0.03)
 
+    def show_instructions(self) -> bool:
+        """Display game instructions until ESC is pressed."""
+        self.screen.fill(BLACK)
+
+        title = self.menu_font.render("INSTRUCTIONS", True, YELLOW)
+        self.screen.blit(title, (80, 25))
+
+        instructions = [
+            "ARROW KEYS - Move Pac-Man",
+            "Eat all pellets to complete a level.",
+            "Avoid ghosts or lose a life.",
+            "Super pellets make ghosts edible.",
+            "Eat edible ghosts for extra points.",
+            "Complete all levels to win!",
+            "Press SPACE to pause.",
+            "",
+            "CHEAT MODE:",
+            "1 - Invincibility",
+            "2 - Freeze ghosts",
+            "3 - Double speed",
+            "4 - Skip level",
+            "5 - Extra life",
+        ]
+        y = 85
+        for line in instructions:
+            surface = self.small_font.render(line, True, WHITE)
+            self.screen.blit(surface, (80, y))
+            y += 25
+
+        hint = self.small_font.render("ESC - Back to menu", True, YELLOW)
+        self.screen.blit(hint, (80, 445))
+
+        pygame.display.flip()
+
+        while True:
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False
                 if event.type == pygame.KEYDOWN:
                     if event.key == pygame.K_ESCAPE:
                         return True
@@ -171,4 +212,84 @@ class Menu:
                 elif (len(name) < MAX_NAME_LENGTH
                         and (event.unicode.isalnum() or event.unicode == " ")):
                     name += event.unicode
+            time.sleep(0.03)
+
+    def show_result(self, result: str, score: int) -> tuple[bool, str | None]:
+        """Display game result and optionally ask for a highscore name."""
+
+        self.screen = pygame.display.set_mode((MENU_WIDTH, MENU_HEIGHT))
+
+        # Check whether the score qualifies
+        table = HighscoreTable(self.highscore_path)
+        table.load()
+        is_highscore = table.is_highscore(score)
+
+        titles = {
+            "game_over": "GAME OVER",
+            "victory": "YOU WIN!",
+            "timeout": "TIME IS UP!",
+        }
+
+        name = ""
+
+        while True:
+            self.screen.fill(BLACK)
+
+            # Game result
+            title = self.title_font.render(
+                titles.get(result, "GAME OVER"), True, YELLOW
+            )
+            self.screen.blit(title, (80, 60))
+
+            # Final score
+            score_text = self.menu_font.render(
+                f"FINAL SCORE: {score}", True, WHITE
+            )
+            self.screen.blit(score_text, (80, 160))
+
+            if is_highscore:
+                # Name entry
+                lines = [
+                    ("NEW HIGHSCORE!", 230),
+                    (f"NAME: {name}_", 290),
+                    ("ENTER: Save   ESC: Skip", 435),
+                ]
+            else:
+                # Score does not qualify
+                lines = [
+                    ("You did not reach the Top 10.", 260),
+                    ("ENTER: Return to Menu", 435),
+                ]
+
+            for text, y in lines:
+                surface = self.small_font.render(text, True, YELLOW)
+                self.screen.blit(surface, (80, y))
+
+            pygame.display.flip()
+
+            for event in pygame.event.get():
+                if event.type == pygame.QUIT:
+                    return False, None
+
+                if event.type != pygame.KEYDOWN:
+                    continue
+
+                if event.key == pygame.K_ESCAPE:
+                    return True, None
+
+                if event.key == pygame.K_RETURN:
+                    if not is_highscore:
+                        return True, None
+                    if is_valid_name(name):
+                        return True, name
+
+                if is_highscore:
+                    if event.key == pygame.K_BACKSPACE:
+                        name = name[:-1]
+                    elif (len(name) < MAX_NAME_LENGTH
+                        and event.unicode.isascii()
+                        and (event.unicode.isalnum()
+                            or event.unicode == " ")):
+                        name += event.unicode
+
             time.sleep(0.03)

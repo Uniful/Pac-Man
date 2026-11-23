@@ -95,9 +95,9 @@ Game
  |
  |-- Creates Player(start_x, start_y)
  |
- |-- Creates Pellets                # todo
+ |-- Creates Pellets
  |
- |-- Creates Ghosts                 # todo
+ |-- Creates Ghosts
  |
  |-- Creates Renderer(maze)
  |
@@ -109,9 +109,50 @@ Game
  |                    |
  |                    |-- draw_player(player.x, player.y)
  |                    |
- |                    |-- draw_pellets()    # todo
+ |                    |-- draw_pellets()
  |                    |
- |                    |-- draw_ghosts()     # todo
+ |                    |-- draw_ghosts()
+
+
+
+---------------------------------------------------------------
+GAME FLOW:
+---------------------------------------------------------------
+
+MAIN MENU
+    |
+    v
+START GAME
+    |
+    +---- SPACE ----> PAUSED
+    |                   |
+    |                 SPACE
+    |                   |
+    |<------------------+
+    |
+    +---- Lose all lives ---> GAME OVER
+    |
+    +---- Time expires -----> TIME IS UP
+    |
+    +---- Finish all levels -> YOU WIN!
+                                  |
+                     ENTER - Continue
+                                  |
+                                  v
+                         Highscore?
+                         /        \
+                       YES         NO
+                        |           |
+                        v           |
+                    Enter name      |
+                        |           |
+                        v           |
+                     Save score     |
+                        |           |
+                        +-----+-----+
+                              |
+                              v
+                          MAIN MENU
 
 
 python 3.10+
