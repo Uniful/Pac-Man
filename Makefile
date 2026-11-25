@@ -1,6 +1,8 @@
 install:
 	@echo "Installing dependencies..."
 	uv sync --locked
+# --locked: install the dependencies exactly as
+# specified in uv.lock, without changing the lockfile
 
 run:
 	@echo "Running the main script..."
