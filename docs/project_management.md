@@ -1,234 +1,226 @@
-Issue	Task	Assigned to
-#2	Project setup and dependencies	Jana
-#1	JSON configuration loader	    Mickael
-#3	Configuration validation	    Mickael
-#4	Maze generator integration	    Jana
-#5	Graphical window and renderer	Jana
-#6	Main menu	                    To decide
-#7	Player movement	               jana
-#8	Ghost movement and AI	        mickael
-#9	Pacgums and scoring	            jana
-#21	Highscore system	            mickael
-#11	Game progression and levels	    jana
-#12	Cheat mode	                    To decide
-#13	Testing	                        Together
-#14	Packaging and deployment	    To decide
-#15	README and documentation	    Together
+# Project Management
 
-pdf evaluation
+**Project:** Pac-Man — Ghosts! More Ghosts!  
+**Team:** mbouyer and jaockova  
+**Period:** November 2026
 
-GitHub Issues are essentially tasks, but
-they can also represent bugs, feature requests, 
-or questions that need to be resolved
+## 1. Management Approach
 
-KanBan Board:
-Backlog column      # all the possible known tasks
-ToDo                # those who needs to be done
-In Progress
-InReview
-Done
+The project was developed by a team of two using **GitHub Projects, GitHub Issues, Git branches, and Pull Requests**.
 
-Very common professional development workflow
-GITHUB ISSUE #1
-       Implement JSON loader
-               │
-               ▼
-        KANBAN BOARD
-          In Progress
-               │
-               ▼
-         GIT BRANCH
-   feature/1-config-loader
-               │
-               ▼
-          WRITE CODE
-         src/config.py
-               │
-               ▼
-           COMMIT
-   "Implement loader (#1)"   # use the number in the comment (#1) 
-               │             # #1 creates a reference to Issue #1 
-               ▼                                        in Github
-         PULL REQUEST        # in github: Compare & pull request
-          Closes #1          # In its description, write: Closes #1
-               │             # Closes #1 is special GitHub keyword
-               ▼             # Issue #4 remains open
-          CODE REVIEW        # partner reviews your code
-               │
-               ▼
-         MERGE TO MAIN       # When the pull request is merged into the 
-               │             # repository's default branch, GitHub 
-               ▼             # automatically closes Issue #1
-      ISSUE #1 CLOSED
-               │
-               ▼
-        KANBAN → DONE
+We chose a **Kanban-based approach** because it is simple, visual, and integrates directly with our GitHub repository.
 
+This allowed us to organize tasks, divide responsibilities, track progress, and review each other's code before integrating changes.
 
+We did not use a formal Scrum framework or fixed-length sprints. Instead, we worked incrementally, adjusting priorities as the project progressed.
 
-INSTRUCTIONS FOR WORKFLOW:
+## 2. Team Organization
 
-To attach branch to your github main:
-git fetch origin
-git switch --track origin/feature/1-loader
-or
-git fetch origin
-git checkout feature/1-loader
+Responsibilities were divided according to the main components of the game.
 
-Work on feature/1-loader branch
-While working keep add/commint/push:
-git add src/loader.py
-git commit -m "Implement JSON loader (#1)" !!! include (#1) in the comment, it references the issue
-git push -u origin feature/1-loader
+| Issue | Task | Assigned to |
+|---|---|---|
+| #2 | Project setup and dependencies | Jana |
+| #1 | JSON configuration loader | Mickael |
+| #3 | Configuration validation | Mickael |
+| #4 | Maze generator integration | Jana |
+| #5 | Graphical window and renderer | Jana |
+| #6 | Main menu | Jana |
+| #7 | Player movement | Jana |
+| #8 | Ghost movement and AI | Mickael |
+| #9 | Pacgums and scoring | Jana |
+| #21 | Highscore system | Mickael |
+| #11 | Game progression and levels | Mickael |
+| #12 | Cheat mode | Mickael |
+| #13 | Testing | Both |
+| #14 | Packaging and deployment | Jana |
+| #15 | README and documentation | Both |
 
-When finished working on the feature:
-Compare & pull request
-In its description, write: Closes #1 - Closes #1 is special GitHub keyword
-Issue #1 remains open
-partner reviews your code
-request Uniful as a reviewer on GitHub.
-She can examine the changes, leave comments, request modifications or approve.
-You make corrections if necessary
-If Uniful requests changes, you modify the code on the same feature branch and push again. The Pull Request updates automatically.
+Although tasks were assigned individually, integration, debugging, and discussions about implementation were shared between the team members.
 
-After approval, one of us clicks Merge pull request.
-Issue #4 closes automatically
-Delete the feature branch
-The completed code remains in main. You can safely delete the merged branch.
+## 3. Kanban Board
 
-Who should merge the Pull Request?
-GitHub allows anyone with sufficient repository permissions to merge, unless branch protection rules restrict it.
-For your two-person project, I suggest this agreement:
-Action                      Responsible
-Write the code              Author
-Create the Pull Request	    Author
-Review the code	            Other developer
-Make requested corrections	Author
-Approve the Pull Request	Reviewer
-Merge into main	            Author, after approval
-Is it possible that someone merge without review?
-Yes, by default GitHub may allow it. Merely requesting a review does not necessarily prevent merging.
-If you want to enforce your agreement technically, GitHub has branch protection rules that can require an approving review before merging into main. Availability and enforcement depend on the repository's visibility and GitHub plan.
-For now, you can simply agree that neither of you merges without the other's review.
+We used GitHub Projects to organize tasks into five columns:
 
-------------------------------------------------------------------
+| Column | Purpose |
+|---|---|
+| **Backlog** | Identified tasks that had not yet been scheduled |
+| **To Do** | Tasks selected for implementation |
+| **In Progress** | Tasks currently being developed |
+| **In Review** | Completed implementations awaiting review |
+| **Done** | Completed and integrated tasks |
 
-Typical branch prefixes - according to the type of issue:
-Prefix	Purpose	                              Example
-feature/    New functionality	                        eature/4-maze
-fix/	      Bug correction	                        fix/12-collision
-chore/	Project setup, dependencies, maintenance  chore/2-project-setup
-docs/	      Documentation	                        docs/8-architecture
-test/	      Adding or improving tests	            test/15-maze
-refactor/	Improving code without changing behavior  refactor/10-game-loop
+Each issue represented a feature, technical task, bug fix, or documentation requirement.
 
-------------------------------------------------------------------
+Tasks moved through the board as work progressed.
 
-MANAGEMENT KANBAN
+The Kanban board helped us visualize the state of the project and identify tasks that still needed attention.
 
-What are Kanban, Gantt, Scrum and Agile?
-These terms are commonly used in professional software development, but they describe different things.
-Kanban — visual task management
-Kanban is a method of organizing work using a board with columns representing different stages.
+## 4. Development Workflow
 
-For example, your Pac-Man project could have:
-📋 To Do	      🔨 In Progress	👀 Review	      ✅ Done
-JSON config       Maze integration	Project setup     GitHub repository
-Player movement	Graphical window		
-Ghost AI			
-Highscores			
-Game packaging			
+We followed an issue-based Git workflow.
 
-Each task is represented by a card that moves from left to right.
+```text
+         CREATE GITHUB ISSUE
+                 |
+                 v
+          ADD TO KANBAN
+                 |
+                 v
+         ASSIGN TEAM MEMBER
+                 |
+                 v
+        MOVE TO IN PROGRESS
+                 |
+                 v
+         CREATE GIT BRANCH
+                 |
+                 v
+          IMPLEMENT FEATURE
+                 |
+                 v
+           COMMIT & PUSH
+                 |
+                 v
+         CREATE PULL REQUEST
+                 |
+                 v
+           MOVE TO REVIEW
+                 |
+                 v
+            CODE REVIEW
+                 |
+          +------+------+
+          |             |
+          v             v
+    CHANGES NEEDED   APPROVED
+          |             |
+          v             |
+      CORRECTIONS        |
+          |             |
+          +------+------+
+                 |
+                 v
+           MERGE TO MAIN
+                 |
+                 v
+            ISSUE CLOSED
+                 |
+                 v
+             KANBAN DONE
+```
 
-For example:
-Task: Implement maze generation
+### Example: Maze Generation
 
-Initially: To Do
-When you start: In Progress
+The maze generation feature was tracked through **Issue #4**.
 
-When you finish and ask your partner to review: Review
-After testing and merging: Done
+A dedicated branch, `feature/4-maze`, was used to implement the maze integration.
 
-Why Kanban is useful
-You can immediately see:
-- What needs to be done.
-- Who is working on what.
-- Which tasks are blocked.
-- What is ready for review.
-- What has been completed.
-Kanban is widely used in professional software development, particularly for teams that continuously deliver features.
+Development included:
+- Integrating the supplied A-Maze-ing package.
+- Representing maze walls using bitmasks.
+- Implementing movement validation.
+- Testing movement boundaries and wall detection.
 
-For two students working on Pac-Man, I think Kanban is ideal.
-Gantt chart — project timeline
-A Gantt chart represents tasks over time.
+Once the implementation was ready, changes were submitted through a Pull Request for integration.
 
-For example, suppose you plan to finish Pac-Man in six weeks.
-Task	                    W1	W2	W3	W4	W5	W6
-Setup and architecture	    █					
-Configuration and maze	        █	█				
-Player and graphics		        █	█			
-Ghost AI			                █	█		
-Game progression				        █	█	
-Testing and packaging					    █	█
+This workflow was also used for other project components.
 
+## 5. Branch Naming Convention
 
-This helps you answer:
+We used descriptive branch names related to GitHub Issues.
 
-Are we progressing according to our original plan?
+| Prefix | Purpose | Example |
+|---|---|---|
+| `feature/` | New functionality | `feature/4-maze` |
+| `fix/` | Bug corrections | `fix/12-collision` |
+| `chore/` | Setup and maintenance | `chore/2-setup` |
+| `docs/` | Documentation | `docs/architecture` |
+| `test/` | Automated tests | `test/maze` |
+| `refactor/` | Code improvements | `refactor/game-loop` |
 
-For example, if ghost AI was supposed to finish in week 4 but takes until week 5, you can document the delay and explain how you adjusted your schedule.
+The issue number could be included in the branch name to identify the related task.
 
-Gantt charts are particularly common in projects with fixed deadlines, dependencies and multiple teams.
+This made it easier to follow development and connect source-code changes with the corresponding issues.
 
-For your project, a simple timeline is sufficient.
+## 6. Pull Requests and Code Reviews
 
-------------------------------------------------------------------
-OTHER MANAGEMNENT METHODS (SCRUM AND AGILE)
+We used Pull Requests to integrate completed features into the main branch.
 
-SCRUM
-Scrum — iterative development
-Scrum is an Agile framework that organizes development into fixed periods called sprints, often one or two weeks.
-At the beginning of each sprint, the team decides what it wants to accomplish.
-At the end, the team reviews the results.
-For example:
-Sprint 1 — Project foundation
-- Set up GitHub.
-- Implement configuration.
-- Generate a maze.
-- Display a graphical window.
-Sprint 2 — Playable prototype
-- Player movement.
-- Wall collisions.
-- Pacgums.
-- Basic scoring.
-Sprint 3 — Ghosts
-- Autonomous movement.
-- Chasing.
-- Collisions.
-- Power pellets.
-Scrum also defines specific roles and meetings. For a two-person student project, full Scrum would probably be unnecessarily complicated.
-However, working in short iterations is a very good idea.
+The intended workflow was:
 
-AGILE
-Agile — the broader philosophy
-Agile isn't a specific tool.
+1. The developer implemented a feature on a separate branch.
+2. Changes were committed and pushed to GitHub.
+3. The developer created a Pull Request.
+4. The other team member reviewed the changes.
+5. Any necessary corrections were made on the same branch.
+6. The completed feature was merged into `main`.
 
-It's an approach to software development emphasizing:
-- Working software over excessive documentation.
-- Collaboration.
-- Frequent feedback.
-- Adapting to changes.
-- Delivering functionality incrementally.
-Both Scrum and Kanban can support Agile development.
+When applicable, Pull Request descriptions included GitHub closing keywords such as:
 
-In professional environments, you'll encounter teams using Scrum, Kanban, or a combination of both.
+```text
+Closes #4
+```
 
-What do professional developers actually use?
-Many software teams use tools such as:
-Tool	                  Common use
-GitHub Projects	      Issues, Kanban boards, Git integration
-Jira,	Scrum, Kanban     sprint planning, issue tracking
-Trello	            Simple Kanban boards
-Notion	            Documentation, tasks, team knowledge
-GitLab	            Code hosting, issues, CI/CD and project management
+This allows GitHub to automatically close the corresponding issue when the Pull Request is merged into the default branch.
+
+The Pull Request history provides evidence of implementation, review, and integration.
+
+## 7. Collaboration and Integration
+
+The team worked on separate components to reduce conflicts.
+
+However, the components were interconnected. For example:
+
+- Player movement depends on maze movement validation.
+- Ghost behavior depends on maze pathfinding.
+- The renderer depends on the game state.
+- Game progression depends on configuration and scoring.
+- Menu navigation interacts with gameplay and highscores.
+
+As these components became available, they were integrated into the main application.
+
+Git branches allowed us to work independently, while Pull Requests provided a controlled integration process.
+
+## 8. Progress Tracking
+
+GitHub Projects was used to monitor progress throughout development.
+
+We tracked tasks from their initial creation to completion using the Kanban board.
+
+The following GitHub elements provide evidence of progress:
+
+- **Issues:** Task descriptions, assignments, and requirements.
+- **Project board:** Task status and overall progress.
+- **Branches:** Independent feature development.
+- **Commits:** Implementation history.
+- **Pull Requests:** Code integration and review.
+
+Together, these records provide a history of how the project evolved.
+
+## 9. Project Priorities
+
+Our main priority was to implement the mandatory requirements of the subject.
+
+Development focused on:
+
+1. Project setup and configuration.
+2. Maze generation and graphical rendering.
+3. Player movement and pacgums.
+4. Ghost behavior and scoring.
+5. Game progression, menus, and highscores.
+6. Testing, documentation, and deployment.
+
+Optional improvements, such as sound effects and additional animations, were not prioritized because of the limited development time.
+
+This allowed us to focus on delivering a functional game that meets the main requirements.
+
+## 10. Related Documentation
+
+Additional information about the development process is available in:
+
+- `architecture.md` — Software structure and component relationships.
+- `decisions.md` — Technical decisions and their justification.
+- `risks.md` — Identified risks and mitigation measures.
+
+The GitHub project board and repository history provide additional evidence of task allocation, development progress, and collaboration.

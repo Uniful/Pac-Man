@@ -190,6 +190,7 @@ pac-man.py
 ## GitHub Project Management
 
 The two-person team organized work through Git branches, GitHub Issues and Pull Requests, dividing the game into independently developed components and reviewing/merging changes. Project-management documents (including technical decisions and risk analysis) belong in [`docs/`](docs/). The repository's Issues and Pull Requests provide the implementation history.
+https://github.com/users/Uniful/projects/2/views/1
 
 ## Resources and AI usage
 
