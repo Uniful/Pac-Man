@@ -6,6 +6,9 @@ dist/
 wheels/
 *.egg-info
 
+# Generated specification (if using package.sh)
+*.spec
+
 # Virtual environments
 .venv
 
