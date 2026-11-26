@@ -22,11 +22,14 @@ LAUNCH
 chmod +x dist/PacMan/run.sh
 
 cat > dist/PacMan/README.txt <<'INSTRUCTIONS'
-PAC-MAN (Linux edition)
+PAC-MAN — ÉCOLE 42 PROJECT (Linux edition)
 
-Extract the ZIP archive. Open a terminal in the extracted PacMan folder,
-then run:
-    ./run.sh
+LINUX INSTALLATION
+1. Extract PacMan-linux.zip.
+2. Open a terminal in the PacMan directory.
+3. Run:
+   chmod +x run.sh
+   ./run.sh
 
 Controls:
     Arrow keys - move Pac-Man (Up/Down select menu items)
