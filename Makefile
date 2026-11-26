@@ -29,10 +29,12 @@ clean:
 #     find command deletes __pycache__ in ALL subdirectories, also in llm_sdk
 
 fclean: clean
-	@echo "Cleaning up virtual environment"
-	
+	@echo "Cleaning up virtual environment and build files..."
+	rm -rf .venv build dist PacMan.spec
+
 reset-scores:
 	rm -rf data/
+
 lint:
 	echo "Running flake8..."
 	uv run flake8 . --exclude=.venv

@@ -205,7 +205,12 @@ https://github.com/users/Uniful/projects/2/views/1
 
 **AI assistance:** ChatGPT was used during development for explanations of Python concepts and algorithms, advice on code organization, debugging and reviewing code, Git workflow guidance, and help preparing project documentation. Proposed changes were examined and adapted by the team; game behaviour was tested locally. AI-generated suggestions are not a substitute for understanding or verifying the implementation.
 
-## Reproducibility
+## Reproducibility, Packaging and public Deployment
 
 The repository includes `pyproject.toml`, `uv.lock`, and the supplied maze-generator wheel so that `uv sync --locked` can reproduce the dependency environment. `.venv/` is created locally and is not committed.
+
+
+A packaged Linux version of the game is available on itch.io:
+https://unifull.itch.io/pacman-42
+After extracting the archive, launch the game using `run.sh`.
 
