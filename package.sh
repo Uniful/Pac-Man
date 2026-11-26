@@ -3,8 +3,22 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 
+# IMPORTANT: Linux PyInstaller builds depend on the glibc of the build machine.
+# Build on Ubuntu 22.04 / glibc 2.35 (or an older compatible environment)
+# to support the École 42 campus computers. Running on newer glibc alone
+# does NOT make a portable bundle for older computers.
+required_max="2.35"
+current_glibc="$(getconf GNU_LIBC_VERSION | awk '{print $2}')"
+echo "Building Pac-Man on glibc ${current_glibc} (target: <= ${required_max})"
+if [ "$(printf '%s\n' "$required_max" "$current_glibc" | sort -V | tail -n 1)" != "$required_max" ]; then
+    echo "ERROR: This machine has glibc ${current_glibc}, newer than ${required_max}." >&2
+    echo "Build on the campus Ubuntu computer instead, then upload that ZIP." >&2
+    exit 1
+fi
+
 # Build a one-directory executable. All Python dependencies are bundled.
-uv run pyinstaller --noconfirm --clean --onedir --name PacMan pac-man.py
+uv sync --locked
+uv run --locked pyinstaller --noconfirm --clean --onedir --name PacMan pac-man.py
 
 # Your game loads assets/ and config.json relative to the current directory,
 # so place these beside the executable and launch from that directory.
@@ -22,14 +36,11 @@ LAUNCH
 chmod +x dist/PacMan/run.sh
 
 cat > dist/PacMan/README.txt <<'INSTRUCTIONS'
-PAC-MAN — ÉCOLE 42 PROJECT (Linux edition)
+PAC-MAN (Linux edition)
 
-LINUX INSTALLATION
-1. Extract PacMan-linux.zip.
-2. Open a terminal in the PacMan directory.
-3. Run:
-   chmod +x run.sh
-   ./run.sh
+Extract the ZIP archive. Open a terminal in the extracted PacMan folder,
+then run:
+    ./run.sh
 
 Controls:
     Arrow keys - move Pac-Man (Up/Down select menu items)

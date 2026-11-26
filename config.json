@@ -1,22 +1,5 @@
 # Pac-man configuration file
-#
-# Lines starting with # or // are comments and must be ignored.
-# * Durations: edible_duration, ghost_respawn_delay, level_max_time in seconds,
-# * Speeds: player_move_interval, ghost_move_interval in miliseconds
-# * Levels: at least 10, missing ones are completed with defaults.
-#
-# • highscore_filename
-# • level array of multiple levels
-# • width , height for each level
-# • lives : 3
-# • pacgum : 42
-# • points_per_pacgum : 10
-# • points_per_super_pacgum : 50
-# • points_per_ghost : 200
-# • seed : 42
-# • level_max_time : 90
 
-# example:
 {
   # File
   "highscore_filename": "data/leaderboard.json",
